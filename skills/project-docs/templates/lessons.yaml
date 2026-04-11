@@ -1,0 +1,11 @@
+version: 1
+project: "PROJECT_NAME"
+updated: YYYY-MM-DD
+lessons:
+  - id: LESSON-YYYYMMDD-001
+    date: YYYY-MM-DD
+    source: "issue-ISSUE-YYYYMMDD-001"
+    category: process
+    lesson: |
+      Describe the durable lesson here.
+    applied: false

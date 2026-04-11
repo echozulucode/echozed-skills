@@ -1,0 +1,23 @@
+version: 1
+project: "PROJECT_NAME"
+updated: YYYY-MM-DD
+issues:
+  - id: ISSUE-YYYYMMDD-001
+    title: "Short issue title"
+    category: bug
+    severity: medium
+    priority: p2
+    confidence: medium
+    scope: local
+    observed: |
+      What actually happened.
+    expected: |
+      What should have happened.
+    trace_link: "path/to/file.ext:123"
+    status: investigating
+    next_action: "Record the next concrete debugging step."
+    resolution: null
+    lesson: null
+    history:
+      - timestamp: YYYY-MM-DDT00:00:00Z
+        note: "Issue created."

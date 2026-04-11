@@ -1,0 +1,12 @@
+project: "PROJECT_NAME"
+created: YYYY-MM-DD
+docs:
+  - file: docs/plan.md
+    type: plan
+    status: active
+  - file: docs/status.md
+    type: status
+    status: active
+  - file: docs/research.md
+    type: research
+    status: active

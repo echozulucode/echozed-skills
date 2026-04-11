@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Docs"
+  short_description: "Persistent project memory and issue tracking"
+  default_prompt: "Use $project-docs to set up or update persistent project docs, issue tracking, and session handoff notes for this work."

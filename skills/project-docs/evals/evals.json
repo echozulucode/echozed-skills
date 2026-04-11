@@ -1,0 +1,29 @@
+{
+  "skill_name": "project-docs",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "I'm about to start building a REST API for a task manager app. It needs user auth, CRUD for tasks, and a PostgreSQL backend. Before we write any code, let's set up proper project tracking so we don't lose context between sessions.",
+      "expected_output": "Creates docs/ with plan.md, status.md, research.md, and index.yaml. The plan includes valid YAML frontmatter, a clear goal, and phase-based execution. The status file captures current phase and next actions. The index lists the created docs.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "I'm getting a weird bug — TypeError: Cannot read properties of undefined (reading 'token') in my auth middleware. It only happens on the second request after login. I've already tried checking if req.user exists but that didn't fix it. Track this as an issue and help me think through it systematically.",
+      "expected_output": "Creates or appends to docs/issues.yaml using the structured issue register. The issue includes id, title, observed, expected, trace_link, status, next_action, and append-only history. The issue is indexed in docs/index.yaml. Raw evidence stays out of plan.md and status.md.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We just spent 3 hours debugging a race condition in our WebSocket handler. Turned out we were mutating shared state in an async callback without a lock. The fix was to use a Map with a per-connection mutex. End-of-session wrap-up: update status, close the issue, and capture the lesson learned so we don't hit this pattern again.",
+      "expected_output": "Updates status.md with the session summary and next actions, resolves the relevant issue in docs/issues.yaml with resolution and lesson fields, and appends a durable lesson to docs/lessons.yaml with a source back to the issue. Dates and index entries stay consistent.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "We're preparing for a delivery checkpoint. Validate the project docs and tell me if anything is missing or out of sync before we hand this off.",
+      "expected_output": "Reads index.yaml, plan.md, status.md, and any optional docs that exist, checks for index drift and malformed issue data, and either reports a clean handoff state or names the exact documents and fields that need correction.",
+      "files": []
+    }
+  ]
+}

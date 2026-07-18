@@ -1,0 +1,28 @@
+# project.yaml — top-level project definition.
+# Fill this in during Phase 0 with the user, then have a human approve the authority matrix.
+project_id: CHANGE-ME-knowledge
+profile_version: "1.0.0"
+okf_target_version: "0.1"
+default_branch: main
+
+products:
+  - CHANGE-ME-product-a
+  - CHANGE-ME-product-b
+
+# Authority is per dimension, not a single ranking. Source code is authoritative for implemented
+# behavior only. See _conventions/authority-model.md.
+authority_matrix:
+  implemented_behavior: [source_code, generated_openapi, validated_asyncapi, tests]
+  intended_behavior: [requirements, adr, sysml]
+  operations: [runbook, operator_procedure]
+
+security_defaults:
+  publication: internal
+
+review_defaults:
+  concept_review_interval_days: 180
+  high_risk_claim_requires_sme: true
+
+pilot:
+  repositories: [CHANGE-ME-repo-a, CHANGE-ME-repo-b, CHANGE-ME-repo-c]
+  concept_target_range: [25, 75]

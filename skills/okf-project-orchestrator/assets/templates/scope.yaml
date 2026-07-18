@@ -1,0 +1,20 @@
+# scope.yaml — what is in and out of scope for this pass.
+in_scope:
+  repositories:
+    - CHANGE-ME-repo-a
+    - CHANGE-ME-repo-b
+  document_globs:
+    - "docs/**/*.md"
+    - "docs/**/*.pdf"
+  products:
+    - CHANGE-ME-product-a
+  versions:
+    - "2026.2"
+
+out_of_scope:
+  repositories:
+    - CHANGE-ME-legacy-repo
+  document_globs:
+    - "archive/**"
+  reasons:
+    - "Legacy system frozen; not part of the pilot subsystem."

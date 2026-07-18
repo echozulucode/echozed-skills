@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/scope.schema.json",
+  "title": "scope.yaml",
+  "description": "Declares what is in and out of scope for the current pass, by source, product, and version.",
+  "type": "object",
+  "required": ["in_scope"],
+  "properties": {
+    "in_scope": {
+      "type": "object",
+      "properties": {
+        "repositories": { "type": "array", "items": { "type": "string" } },
+        "document_globs": { "type": "array", "items": { "type": "string" } },
+        "products": { "type": "array", "items": { "type": "string" } },
+        "versions": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "out_of_scope": {
+      "type": "object",
+      "properties": {
+        "repositories": { "type": "array", "items": { "type": "string" } },
+        "document_globs": { "type": "array", "items": { "type": "string" } },
+        "reasons": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

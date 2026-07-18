@@ -1,0 +1,23 @@
+{
+  "skill_name": "okf-repo-model-mapper",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "We're in Phase 3 of our OKF project. Map the cross-repo authorization call path between payments-core and partner-api and link the OpenAPI operations to the implementing Java symbols. The repos are pinned in sources/manifests/ and partner-api.yaml is our OpenAPI contract. Flag anything you can't resolve rather than guessing.",
+      "expected_output": "Loads okf-repo-model-mapper. Reads sources/manifests/* for the pinned @COMMIT of each repo and info.version of the spec (does not invent baselines). Runs index_symbols.py on each repo and map_openapi.py on partner-api.yaml to get repo:NAME@COMMIT#Symbol and spec:NAME@VERSION#operationId (plus JSON-Pointer) anchors. Proposes contract-to-code links keeping contract authority_scope 'contract' distinct from code 'implemented', labeled as reviewed AI interpretation. Narrates the call path hop by hop, and for any hop it cannot confidently resolve (e.g. generated dispatch, missing route mapping) records it in an unresolved list with a reason instead of guessing. Writes only into analysis/repositories and analysis/interfaces.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "Build symbol and dependency maps for our three onboarding repos and produce a contract map from both our OpenAPI (partner-api.yaml) and AsyncAPI (orders-events.yaml) specs, so the curation planner has topology to work from.",
+      "expected_output": "Loads the skill. Runs index_symbols.py and repo_topology.py per repo (reading commit from git when not passed), emitting symbol-index.yaml and repo-map.yaml with pinned anchors and explicit unresolved lists for external/dynamic imports. Runs map_openapi.py and map_asyncapi.py, emitting spec anchors with both operationId and JSON-Pointer forms, escaping / as ~1. Keeps contracts native (references by anchor, does not rewrite into prose). Writes only into analysis/*, notes outputs feed okf-topic-curation-planner, and uses only stdlib scripts.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We have a SysML v2 model in avionics-arch and some mermaid and draw.io diagrams of the auth flow. Reference the SysML v2 model elements for the AuthGateway and preserve the diagram sources in our analysis so later concepts can cite them.",
+      "expected_output": "Loads the skill and reads references/model-references.md. Anchors SysML v2 elements as model:REPO#ELEMENT_ID@MODEL_VERSION using stable element IDs (falls back to name+package only with a lower-confidence flag), and references rather than restating the model in prose. Preserves diagram source text natively (mermaid source, draw.io XML or SVG-with-embedded-XML) anchored as diagram:PATH#node_id, never storing a screenshot as the only artifact. Flags any diagram that exists only as a rasterized image, and any name-only model element, in an unresolved list. Writes only into analysis/models. Keeps model authority_scope 'design_authority' distinct from implemented code.",
+      "files": []
+    }
+  ]
+}

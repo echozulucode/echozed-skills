@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/okf-profile.schema.json",
+  "title": "OKF concept frontmatter (organizational profile over OKF v0.1)",
+  "description": "Validates the YAML frontmatter of a curated OKF concept. Only `type` is required by OKF v0.1; the profile adds governance and traceability fields. Unknown keys must be preserved by consumers.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "OKF-required. Kind of concept, e.g. Concept, Procedure, Troubleshooting, Decision, Reference."
+    },
+    "title": { "type": "string" },
+    "description": { "type": "string", "description": "A single sentence summarizing the concept." },
+    "resource": { "type": "string", "description": "URI of the underlying asset." },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "timestamp": { "type": "string", "description": "ISO 8601 datetime of last meaningful change." },
+
+    "okf_version": { "type": "string", "examples": ["0.1"] },
+    "profile_version": { "type": "string", "examples": ["1.0.0"] },
+    "concept_id": { "type": "string", "pattern": "^concept:[a-z0-9][a-z0-9-]*$" },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "needs_review", "reviewed", "approved", "disputed", "superseded", "invalidated"]
+    },
+    "authority_scope": {
+      "type": "string",
+      "enum": ["implemented_behavior", "contract", "event_contract", "intent", "operations", "rationale", "design_authority"]
+    },
+    "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+    "owners": { "type": "array", "items": { "type": "string" } },
+    "reviewers": { "type": "array", "items": { "type": "string" } },
+    "smes": { "type": "array", "items": { "type": "string" } },
+    "product_scope": { "type": "array", "items": { "type": "string" } },
+    "version_scope": {
+      "type": "object",
+      "properties": {
+        "from_release": { "type": "string" },
+        "to_release": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "security_classification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"]
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "source_ref"],
+        "properties": {
+          "claim_id": { "type": "string", "pattern": "^claim:[a-z0-9][a-z0-9-]*$" },
+          "source_ref": { "type": "string", "minLength": 1 },
+          "derived_from": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "related_symbols": { "type": "array", "items": { "type": "string" } },
+    "related_operations": { "type": "array", "items": { "type": "string" } },
+    "related_tests": { "type": "array", "items": { "type": "string" } },
+    "related_models": { "type": "array", "items": { "type": "string" } },
+    "correction_history": { "type": "array", "items": { "type": "string" } },
+    "review_due": { "type": "string", "description": "ISO date; freshness governance." },
+    "generated_content": {
+      "type": "string",
+      "enum": ["human-authored", "ai-assisted-reviewed", "ai-generated-unreviewed"]
+    }
+  },
+  "additionalProperties": true
+}

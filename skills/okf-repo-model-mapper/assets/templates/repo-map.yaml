@@ -1,0 +1,25 @@
+# repo-map.yaml — dependency topology for a repo (written to analysis/repositories/)
+# Emitted/seeded by scripts/repo_topology.py. Best-effort import/require/include scan.
+kind: repo-map
+repo: partner-api
+commit: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0
+generated_by: repo_topology.py
+# Intra-repo and cross-repo dependency edges between files/modules.
+edges:
+  - from: src/main/java/com/acme/partner/OrderController.java
+    to: src/main/java/com/acme/partner/PaymentsClient.java
+    kind: import                       # import | require | include | use
+    interpretation: unknown            # architectural | incidental | unknown (AI, reviewed)
+    confidence: low
+  # Cross-repo edge: a call that leaves this repo into another baseline.
+  - from: repo:partner-api@a1b2c3d#com.acme.partner.PaymentsClient.charge
+    to: repo:payments-core@f9e8d7c#com.acme.payments.ChargeController.charge
+    kind: cross-repo-call
+    interpretation: architectural
+    confidence: medium
+    evidence: "PaymentsClient targets POST /charges implemented by ChargeController.charge"
+# Import/include targets that could not be resolved to a file/module/baseline.
+unresolved:
+  - from: src/main/java/com/acme/partner/OrderController.java
+    target: "com.acme.common.Money"
+    reason: "external dependency; not present in any in-scope repo baseline"

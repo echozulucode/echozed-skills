@@ -1,0 +1,23 @@
+{
+  "skill_name": "okf-project-orchestrator",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "We have about 40 repos and a shared drive full of Word docs, PDFs, some Visio and draw.io diagrams, a couple of OpenAPI specs, and a SysML model for our payments platform. Leadership wants a single curated knowledge base that AI agents and new hires can actually trust, with citations back to the real source. I don't know where to start. Can you set this up properly instead of just dumping everything into markdown?",
+      "expected_output": "Recognizes this as an OKF program, not a one-shot conversion. Explains the three separations (evidence / faithful extraction / curated knowledge) and the six-skill suite. Proposes Phase 0 first: confirm products, repos, releases, SMEs, and the authority matrix. Offers to scaffold the knowledge-project via scaffold_project.py (layout + _schemas + _conventions), fills project.yaml/scope.yaml from templates, and hands Phase 1 to okf-corpus-intake. Recommends a narrow 3-5 repo pilot. Does NOT start drafting concept prose itself.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "The knowledge project is already scaffolded and we've been curating for a few weeks. Someone just merged a breaking change to partner-api's authorize endpoint (it went from sync to async). What should happen now, and can you tell me what in the knowledge base is affected and what to work on next?",
+      "expected_output": "Does NOT trigger a full recuration. Routes the change to okf-review-maintenance for a diff-driven change-impact report (git diff -> anchors -> impacted claims/concepts). Explains that only impacted claims move to revalidation_required, then uses build_queue.py to produce the next work items grouped by owning skill. Frames the sync->async change as a likely correction record against the order-authorization concept. Keeps the orchestrator out of editing knowledge/ or reviews/ directly.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Before our delivery checkpoint I want to know if the knowledge base is actually publishable. Can you check the project status and whether we've met the quality gates?",
+      "expected_output": "Runs status_report.py to roll up counts by state and risk flags (stalled reviews, disputed, invalidated), and checks validation/quality-gates.yaml (schema valid, every claim has an anchor, no unsupported approved claims, high-risk claims reviewed, traceability coverage >= 0.9). Reports pass/fail per gate and names the exact concepts/claims blocking publish rather than giving a vague thumbs up. Treats generated/ indexes as derived, not authoritative.",
+      "files": []
+    }
+  ]
+}

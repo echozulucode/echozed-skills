@@ -1,0 +1,14 @@
+# workflow/status.yaml — the state ledger. The orchestrator maintains this; other skills append
+# their artifacts and the orchestrator rolls state up. Keep entries flat and greppable.
+project_id: CHANGE-ME-knowledge
+current_phase: 0            # 0..10, see _conventions/process-and-phases.md
+baseline: null             # tag of the last published baseline, if any
+
+# Per-item state. Each entry: id, level (source|candidate|concept|claim), status, owner, updated.
+items: []
+
+# Example entries (delete once real work begins):
+# items:
+#   - { id: "repo:payments-core", level: source, status: inventoried, owner: team-payments, updated: 2026-07-17 }
+#   - { id: "cand:order-authorisation", level: candidate, status: accepted_for_drafting, owner: jane.doe, updated: 2026-07-17 }
+#   - { id: "concept:order-authorization-workflow", level: concept, status: reviewed, owner: team-payments, updated: 2026-07-17 }

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/invalidation.schema.json",
+  "title": "Invalidation record",
+  "description": "Marks a concept or claim as no longer valid. Invalidated content is retained for audit but filtered from the current baseline and from retrieval, so it is never served as current truth.",
+  "type": "object",
+  "required": ["invalidation_id", "applies_to", "reason", "status"],
+  "properties": {
+    "invalidation_id": { "type": "string", "pattern": "^inv-[0-9a-z-]+$" },
+    "applies_to": {
+      "type": "object",
+      "required": ["concept_id"],
+      "properties": {
+        "concept_id": { "type": "string" },
+        "claim_id": { "type": "string" }
+      }
+    },
+    "reason": { "type": "string" },
+    "superseded_by": { "type": "string", "description": "concept_id that replaces this, if any." },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "reviewed_by": { "type": "string" },
+    "recorded_by": { "type": "string" },
+    "status": { "type": "string", "enum": ["proposed", "approved"] },
+    "date": { "type": "string" }
+  },
+  "additionalProperties": true
+}

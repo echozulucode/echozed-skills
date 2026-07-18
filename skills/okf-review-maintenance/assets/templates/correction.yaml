@@ -1,0 +1,22 @@
+# reviews/corrections/corr-<id>.yaml   —   matches correction.schema.json
+# A semantic correction to one claim. Records WHY a claim is now wrong (Git shows only THAT a file changed).
+# Does NOT rewrite the concept body — that is reopened as a drafting work item. This skill only flips status.
+correction_id: corr-0042              # pattern ^corr-[0-9a-z-]+$
+applies_to:
+  concept_id: concept:order-authorization-workflow   # required
+  claim_id: claim:auth-seq-002
+correction_type: changed_interface    # changed_interface | changed_behavior | changed_procedure |
+                                      # factual_error | scope_change | clarification
+previous_statement: "The public API contract exposes a synchronous authorization response."
+new_statement: "The endpoint now returns an accepted response and completion is asynchronous."
+reason: Interface changed in release 2026.3
+evidence:                             # anchors supporting the NEW statement
+  - spec:partner-api@2026-07-10#/paths/~1orders~1authorize/post
+reviewed_by: jane.doe                 # named reviewer (required for high-risk)
+recorded_by: okf-review-maintenance
+status: approved                      # proposed | approved | rejected
+date: 2026-07-14
+downstream_actions:                   # schema: array of strings (use "action:arg" form)
+  - rebuild_search_index
+  - "revalidate_onboarding_module:partner-api-auth"
+  - "notify_owner:team-payments-runtime"

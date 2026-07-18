@@ -1,0 +1,27 @@
+# analysis/contradictions/ is written by okf-repo-model-mapper; this skill emits its OWN
+# planning copy alongside the affected candidates and references it from each candidate's
+# contradictions[]. Record BOTH scopes with their anchors; route the decision to review.
+# A contradiction is usually an AUTHORITY MISMATCH, not an error (see references/contradictions.md).
+contradiction_id: ctr-0017
+subject: order authorization response mode
+kind: authority_mismatch     # authority_mismatch | version_drift | factual_conflict | terminology_conflict
+sides:
+  - scope: contract          # what the system PROMISES
+    statement: The public API contract exposes a synchronous authorization response.
+    evidence:
+      ref: spec:partner-api@2026-06-01#/paths/~1orders~1authorize/post
+    version_scope:
+      from_release: "2026.2"
+  - scope: implemented_behavior   # what the system ACTUALLY does
+    statement: The endpoint returns 202 Accepted and completes authorization asynchronously.
+    evidence:
+      ref: repo:partner-api@2fa113b#com.acme.api.OrderController.authorize
+    version_scope:
+      from_release: "2026.3"
+# The focused decision for a human — do NOT auto-pick a winner.
+question_for_sme: Which governs release 2026.3 - the published contract or the deployed behavior?
+routed_to: jane.doe
+blocks:
+  - cand:order-authorization
+status: open                 # open (this skill) -> resolved (okf-review-maintenance, later)
+recorded_by: okf-topic-curation-planner

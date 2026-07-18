@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/project.schema.json",
+  "title": "project.yaml",
+  "description": "Top-level project definition: identity, products, the authority matrix, and review/security defaults.",
+  "type": "object",
+  "required": ["project_id", "profile_version", "okf_target_version", "authority_matrix"],
+  "properties": {
+    "project_id": { "type": "string", "minLength": 1 },
+    "profile_version": { "type": "string" },
+    "okf_target_version": { "type": "string", "examples": ["0.1"] },
+    "default_branch": { "type": "string" },
+    "products": { "type": "array", "items": { "type": "string" } },
+    "authority_matrix": {
+      "type": "object",
+      "description": "Maps an authority dimension to the source kinds authoritative for it.",
+      "additionalProperties": { "type": "array", "items": { "type": "string" } }
+    },
+    "security_defaults": {
+      "type": "object",
+      "properties": { "publication": { "type": "string" } },
+      "additionalProperties": true
+    },
+    "review_defaults": {
+      "type": "object",
+      "properties": {
+        "concept_review_interval_days": { "type": "integer" },
+        "high_risk_claim_requires_sme": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "pilot": {
+      "type": "object",
+      "properties": {
+        "repositories": { "type": "array", "items": { "type": "string" } },
+        "concept_target_range": { "type": "array", "items": { "type": "integer" } }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

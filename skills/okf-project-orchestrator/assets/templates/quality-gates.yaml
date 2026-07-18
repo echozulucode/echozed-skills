@@ -1,0 +1,29 @@
+# validation/quality-gates.yaml — gates that must pass before publishing a baseline (Phase 8/9).
+# The orchestrator and validators read these. Tune thresholds per project maturity.
+gates:
+  schema_valid:
+    description: Every concept frontmatter validates against the profile schema.
+    required: true
+  every_claim_has_anchor:
+    description: No claim without a resolvable anchor.
+    required: true
+    threshold: 1.0            # fraction of claims that must have anchors
+  no_unsupported_approved_claims:
+    description: Zero approved claims lacking evidence in the audit sample.
+    required: true
+  no_broken_links:
+    description: No broken intra-bundle markdown links.
+    required: true
+  no_orphan_concepts:
+    description: Every concept is reachable from index.md or another concept.
+    required: false
+  high_risk_claims_reviewed:
+    description: Every high-risk claim has a named-reviewer record.
+    required: true
+  freshness:
+    description: No approved concept past its review_due at publish time.
+    required: false
+  traceability_coverage:
+    description: Fraction of approved claims traced to anchors.
+    required: true
+    threshold: 0.9

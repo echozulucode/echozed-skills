@@ -1,0 +1,3 @@
+interface:
+  display_name: "OKF Repo & Model Mapper"
+  short_description: "Map multi-repo symbols, contracts, and models with anchors"

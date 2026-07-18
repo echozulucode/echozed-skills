@@ -1,0 +1,29 @@
+# Standalone claim record.
+# The primary vehicle for a claim is the in-concept form ("- claim:slug — statement" under # Claims,
+# with a matching frontmatter citations entry). Use this standalone record only when a claim is tracked
+# outside a concept (e.g. staged in generated/traceability/ before it lands in a concept).
+
+claim_id: claim:auth-eligibility-first-003
+concept_id: concept:order-authorization-workflow
+statement: >-
+  Because eligibility is validated before acquirer selection and the contract returns 403 for
+  ineligible merchants, an ineligible merchant is rejected without ever reaching an acquirer.
+
+# Content class: one of
+#   direct_fact | derived_synthesis | sme_clarification | open_question | contradicted
+content_class: derived_synthesis
+
+# The anchor this claim is cited against (must be a valid anchor per the shared grammar).
+source_ref: repo:payments-core@9d0132f#com.acme.auth.AuthorizeOrderService.authorize
+
+# Required for derived_synthesis: the supporting anchors the inference is built from, plus confidence.
+derived_from:
+  - repo:payments-core@9d0132f#com.acme.auth.AuthorizeOrderService.authorize
+  - spec:partner-api@2026-06-01#/paths/~1orders~1authorize/post
+confidence: medium
+
+# For a contradicted claim, reference the contradiction record and keep status un-approved.
+contradiction_ref: null
+
+status: needs_review
+generated_content: ai-assisted-reviewed

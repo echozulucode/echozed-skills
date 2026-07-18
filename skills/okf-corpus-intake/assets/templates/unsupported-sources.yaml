@@ -1,0 +1,31 @@
+# Register of sources with no faithful extraction path right now.
+# Lives at sources/unsupported-sources.yaml. A registered gap is a managed risk; a silent one is not.
+# When you add an entry here, also set the source manifest status to `unsupported`.
+
+unsupported:
+  - source_id: doc:aa11bb22cc33
+    path: corpus/models/enclosure.SLDPRT
+    reason: proprietary-binary        # proprietary-binary | encrypted | ocr-required-tool-absent |
+                                       # no-text-layer | unsupported-media | access-denied
+    attempted: >-
+      Detected by extension + magic bytes; no open-format text extraction available in stdlib and no
+      converter installed.
+    manual_action: >-
+      Export to STEP/STL or a PDF drawing from the CAD tool, or provide a data sheet, then re-inventory.
+    blocking: false                    # does anything in scope depend on this source?
+
+  - source_id: doc:dd44ee55ff66
+    path: corpus/scans/legacy-runbook.pdf
+    reason: ocr-required-tool-absent
+    attempted: >-
+      PDF has no text layer; Tesseract is not installed, so no faithful text could be produced.
+    manual_action: >-
+      Install Tesseract (with image-quality control) and re-run extraction, then human-review the OCR.
+    blocking: true
+
+  - source_id: doc:778899aabbcc
+    path: corpus/shared/pricing-archive.zip
+    reason: encrypted
+    attempted: "Archive is password-protected; contents could not be enumerated or hashed individually."
+    manual_action: "Obtain the password from the owning team, unpack, and re-inventory the contents."
+    blocking: false

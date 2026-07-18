@@ -1,0 +1,40 @@
+{
+  "skill_name": "okf-topic-curation-planner",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "From the extraction and the repo maps in this knowledge project, propose candidate topics for partner-api onboarding, cluster the duplicates, and flag where the runbook contradicts the code.",
+      "expected_output": [
+        "Reads upstream evidence (extraction/normalized, extraction/anchors, analysis/repositories, analysis/interfaces, analysis/models, analysis/terminology) and scope.yaml before proposing anything.",
+        "Applies the five discovery signals (repository decomposition, interface/contract extraction, recurring entities, procedure/troubleshooting cues, cross-source contradiction) rather than pure summarization, topic modeling, or ontology extraction.",
+        "Writes candidate topic records into candidates/topics/ using the schema field names, each with >=1 evidence ref carrying a valid anchor (repo:/spec:/model:/doc:/diagram:/sme:).",
+        "Runs cluster_candidates.py to emit duplicate-cluster suggestions into candidates/merges/ and treats them as suggestions, not automatic merges.",
+        "Records the runbook-vs-code contradiction as an authority_mismatch with BOTH scopes and anchors, references it from affected candidates, routes the 'which governs release X' question to an SME, and does NOT auto-pick a winner.",
+        "Writes only into candidates/ and workflow/backlog/; does not touch knowledge/, extraction/, or analysis/."
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "We have about 40 candidate topics for the payments subsystem. Build the topic hierarchy, plan the review batches with owners and SMEs, and tell me which topics will need heavy review.",
+      "expected_output": [
+        "Builds a topic hierarchy as a planning view over candidate IDs (parent/child + related), not as new files under knowledge/.",
+        "Tags candidates by content-class (direct fact / derived synthesis / SME-confirmed / open question / unsupported hypothesis / contradicted) and flags derived-synthesis, unsupported-hypothesis, and contradicted candidates as review-heavy.",
+        "Groups candidates into batches by owning team and subsystem, sized to be reviewable, pairing contradicted/high-risk candidates with a proposed SME.",
+        "Emits a review-plan and one work item per batch into workflow/backlog/, naming candidates, proposed_owner/proposed_sme, content-class flags, and blocking contradictions.",
+        "Presents owner and SME assignments as proposals and leaves acceptance/authority to a human."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Before we hand these candidates to drafting, check that every candidate is ready.",
+      "expected_output": [
+        "Runs candidate_lint.py against candidates/topics/.",
+        "Confirms each candidate has at least one evidence ref with a valid anchor, a status, a proposed_owner, and a scope_class, and reports violations with a nonzero exit when any fail.",
+        "Explains that a candidate is only accepted for drafting (status accepted_for_drafting) by a human, not by the planner, and that failing candidates are not ready to hand off."
+      ],
+      "files": []
+    }
+  ]
+}

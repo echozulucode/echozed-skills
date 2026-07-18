@@ -1,0 +1,34 @@
+# candidates/topics/<slug>.yaml
+# One candidate topic. Field names match _schemas/candidate-topic.schema.json.
+# A candidate is a PROPOSAL: it exists before any concept is drafted, so it can be
+# split / merged / deferred / rejected without editing knowledge/. Required:
+# candidate_id, proposed_title, proposed_type, evidence (>=1), status.
+candidate_id: cand:order-authorization        # ^cand:[a-z0-9][a-z0-9-]*$
+proposed_title: Order authorization workflow
+proposed_type: procedure                      # concept | procedure | troubleshooting | decision | reference
+summary: Cross-service authorization path for card-not-present payments.
+evidence:                                     # >=1; each ref MUST be a valid anchor
+  - kind: code_symbol
+    ref: repo:payments-core@9d0132f#com.acme.auth.AuthorizeOrderService.authorize
+  - kind: openapi_operation
+    ref: spec:partner-api@2026-06-01#/paths/~1orders~1authorize/post
+  - kind: diagram
+    ref: diagram:checkout-sequence.mmd#authorize_call
+confidence: medium                            # low | medium | high
+importance: high                              # low | medium | high
+risks:
+  - customer-impact
+  - payment-failure
+contradictions:                               # refs to contradiction records; omit if none
+  - ref: ctr-0017
+open_questions:
+  - Does retry behavior differ by acquirer?
+proposed_owner: team-payments-runtime         # team accountable (proposal)
+proposed_sme: jane.doe                         # individual for high-risk/contradicted claims (proposal)
+scope_class: in_scope                         # in_scope | out_of_scope | deferred
+# content_class flags what will need heavy review (see references/review-planning.md):
+# direct_fact | derived_synthesis | sme_confirmed | open_question | unsupported_hypothesis | contradicted
+content_class:
+  - contradicted
+  - direct_fact
+status: awaiting_sme                           # candidate | awaiting_sme | accepted_for_drafting | duplicate | out_of_scope | rejected

@@ -1,0 +1,3 @@
+interface:
+  display_name: "OKF Topic & Curation Planner"
+  short_description: "Propose candidate topics, dedup, contradictions, review batches"

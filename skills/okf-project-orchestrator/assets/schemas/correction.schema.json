@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/correction.schema.json",
+  "title": "Correction record",
+  "description": "A semantic correction to a specific claim. Exists because Git history shows that a file changed, not why a claim is now wrong or which downstream concepts are affected.",
+  "type": "object",
+  "required": ["correction_id", "applies_to", "correction_type", "new_statement", "reason", "status"],
+  "properties": {
+    "correction_id": { "type": "string", "pattern": "^corr-[0-9a-z-]+$" },
+    "applies_to": {
+      "type": "object",
+      "required": ["concept_id"],
+      "properties": {
+        "concept_id": { "type": "string" },
+        "claim_id": { "type": "string" }
+      }
+    },
+    "correction_type": {
+      "type": "string",
+      "enum": ["changed_interface", "changed_behavior", "changed_procedure", "factual_error", "scope_change", "clarification"]
+    },
+    "previous_statement": { "type": "string" },
+    "new_statement": { "type": "string" },
+    "reason": { "type": "string" },
+    "evidence": { "type": "array", "items": { "type": "string" }, "description": "Anchors supporting the new statement." },
+    "reviewed_by": { "type": "string" },
+    "recorded_by": { "type": "string" },
+    "status": { "type": "string", "enum": ["proposed", "approved", "rejected"] },
+    "date": { "type": "string" },
+    "downstream_actions": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

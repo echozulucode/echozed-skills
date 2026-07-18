@@ -1,0 +1,17 @@
+# generated/change-impact/<id>.yaml   —   matches change-impact.schema.json
+# DERIVED: computed deterministically from a diff between two baselines, then narrated by AI.
+# Safe to delete and regenerate with scripts/diff_pipeline.py.
+change_set_id: cs-2026-07-14-01
+changed_sources:                      # anchors of changed sources
+  - repo:partner-api@2fa113b
+impacted_claims:
+  - claim:auth-seq-002
+impacted_concepts:
+  - concept:order-authorization-workflow
+impact_reason:                        # AI narration of WHY each claim is impacted
+  - operation_response_changed
+recommended_actions:
+  - regenerate_contract_map
+  - reopen_sme_question_set
+  - block_publish_until_review
+priority: high                        # low | medium | high

@@ -1,0 +1,19 @@
+# reviews/review-records/rev-<id>.yaml
+# One SME decision. High-risk claims MUST carry a named reviewed_by.
+review_id: rev-0001
+concept_id: concept:order-authorization-workflow
+claim_id: claim:auth-seq-002          # optional; omit for a whole-concept decision
+packet_ref: reviews/interviews/sme-packet-order-auth.md
+reviewed_by: jane.doe                 # named SME (required for high-risk)
+recorded_by: okf-review-maintenance
+date: 2026-07-17
+risk: high                            # low | medium | high
+decision: correction                  # confirmed | correction | invalidation | disputed | needs_evidence_followup
+outcome_output: drift_detected        # e.g. validated | partially_validated | drift_detected
+notes: >-
+  API behavior no longer matches the published contract for release 2026.3; endpoint is now asynchronous.
+follow_up_records:
+  - corr-0042                         # correction / invalidation ids this decision produced
+status_change:
+  from: awaiting_review               # only the status token may be changed by this skill
+  to: revalidation_required

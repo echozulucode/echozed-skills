@@ -1,0 +1,30 @@
+# model-map.yaml — SysML v2 element refs + preserved diagram sources (written to analysis/models/)
+# Reference models/diagrams natively; do NOT restate them in prose.
+kind: model-map
+model_repo: avionics-arch
+model_version: "2026-Q2"
+# SysML v2 elements referenced by stable element ID + model version. Reference, do not restate.
+model_elements:
+  - anchor: model:avionics-arch#a7f3e2c1-part-AuthGateway@2026-Q2
+    element_kind: part def             # part def | port def | requirement def | action def | connection | state def | verification case
+    label: AuthGateway                 # short nav label only, not a paraphrase of semantics
+    authority_scope: design_authority
+# Optional design-to-implementation edges (AI interpretation, reviewed).
+model_symbol_links:
+  - model_anchor: model:avionics-arch#a7f3e2c1-part-AuthGateway@2026-Q2
+    implemented_by: repo:partner-api@a1b2c3d#com.acme.partner.OrderController
+    interpretation: architectural      # architectural | incidental | unknown
+    confidence: low
+# Diagram sources preserved natively (mermaid/plantuml/graphviz/draw.io), never screenshot-only.
+diagrams:
+  - anchor: diagram:analysis/models/auth-sequence.mmd#authGateway
+    format: mermaid                    # mermaid | plantuml | graphviz | drawio
+    source_file: analysis/models/auth-sequence.mmd
+    preserved_as: native-source        # native-source | svg-with-embedded-xml
+    node_or_block_id: authGateway
+# Model elements / diagrams that could not be resolved or whose source is missing.
+unresolved:
+  - target: diagram source for "auth-sequence.png"
+    reason: "only a rasterized screenshot exists; no mermaid/plantuml/drawio source found"
+  - target: model element "PaymentBoundary"
+    reason: "name-only reference; stable element ID not found at model version 2026-Q2"

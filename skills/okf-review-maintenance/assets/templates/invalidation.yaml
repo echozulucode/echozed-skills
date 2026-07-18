@@ -1,0 +1,17 @@
+# reviews/invalidations/inv-<id>.yaml   —   matches invalidation.schema.json
+# Marks a concept/claim as no longer valid. Content is RETAINED for audit but FILTERED from the current
+# baseline and retrieval — never served as current truth, never deleted. On approval, concept status
+# becomes invalidated (or superseded when superseded_by is set).
+invalidation_id: inv-0007             # pattern ^inv-[0-9a-z-]+$
+applies_to:
+  concept_id: concept:legacy-manual-acquirer-failover   # required
+  claim_id: claim:failover-step-003   # optional; omit for whole-concept invalidation
+reason: >-
+  The manual acquirer-failover runbook no longer matches the current deployment; failover is now automatic.
+superseded_by: concept:automatic-acquirer-failover      # concept_id that replaces this, if any
+evidence:
+  - repo:payments-core@4bc90a1#com.acme.auth.FailoverController.selectAcquirer
+reviewed_by: jane.doe
+recorded_by: okf-review-maintenance
+status: approved                      # proposed | approved
+date: 2026-07-17

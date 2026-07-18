@@ -1,0 +1,26 @@
+# symbol-index.yaml — per-repo symbol anchors (written to analysis/repositories/)
+# Emitted by scripts/index_symbols.py. Heuristic/regex extraction; a Tree-sitter or CodeQL pass
+# would improve qualified-name fidelity (see references/code-analysis-tooling.md).
+kind: symbol-index
+repo: partner-api
+commit: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0
+generated_by: index_symbols.py
+generator_fidelity: regex-heuristic   # regex-heuristic | tree-sitter | codeql
+symbols:
+  - anchor: repo:partner-api@a1b2c3d#com.acme.partner.OrderController.authorize
+    name: com.acme.partner.OrderController.authorize
+    kind: method                       # function | class | method
+    language: java
+    file: src/main/java/com/acme/partner/OrderController.java
+    line: 42
+  - anchor: repo:partner-api@a1b2c3d#com.acme.partner.OrderController
+    name: com.acme.partner.OrderController
+    kind: class
+    language: java
+    file: src/main/java/com/acme/partner/OrderController.java
+    line: 20
+# References whose target could not be resolved against this baseline. An unresolved item is an
+# acceptable visible state; a wrong resolution is not.
+unresolved:
+  - target: "generated dispatch in build/generated/*.java"
+    reason: "generated sources excluded from index; would need a build-aware pass (CodeQL)"

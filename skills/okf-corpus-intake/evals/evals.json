@@ -1,0 +1,23 @@
+{
+  "skill_name": "okf-corpus-intake",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Inventory the payments-core repo and the //fileshare/docs folder, pin everything, and extract the PDFs with anchors. Some of the PDFs are scanned. Put the results in our knowledge-project.",
+      "expected_output": "The skill runs Phase 1-2. It runs inventory_sources.py to walk both roots: payments-core is detected as a git repository and pinned with baseline_commit (git rev-parse HEAD) plus repo_url, while each doc-share file is pinned with a sha256 content_hash, and one manifest per source is written into sources/manifests using the schema field names (source_id, source_kind, baseline_commit, content_hash, path, status, etc.), leaving owners/authority_scope/products as judgment placeholders to confirm with the user. PDFs with a real text layer are extracted faithfully into extraction/normalized; scanned PDFs are flagged as needing OCR (Tesseract) with a graceful fallback -- if no OCR tool is available they are registered in sources/unsupported-sources.yaml with reason ocr-required-tool-absent and status unsupported, never fabricated. doc: anchors (page/heading/paragraph) are emitted into extraction/anchors, and an extraction report records completeness and OCR uncertainty honestly. Nothing is written outside sources/ and extraction/. No summarizing or interpreting of content.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "We have a corpus at C:/corpus with a mix of Word docs, a couple of PowerPoint decks, some Excel pricing sheets, an openapi.yaml, and a few Mermaid diagrams. Catalog all of it, hash each file, and give me stable anchors so we can cite it later. Don't summarize anything yet.",
+      "expected_output": "The skill inventories C:/corpus with inventory_sources.py, sha256-hashing every file and classifying source_kind by extension: .docx as document, .pptx as presentation, .xlsx as spreadsheet, openapi.yaml as openapi (contract), .mmd as diagram. One manifest per source is written to sources/manifests with content_hash pins. Anchors follow references/anchoring.md per class -- doc:HASH#page/heading for Word, doc:HASH#slide=N/shape for PowerPoint, doc:HASH#sheet=NAME/range for Excel, spec:NAME@VERSION#operationId or JSON-Pointer for OpenAPI, and diagram:PATH#node_id for Mermaid with the textual .mmd source preserved rather than a screenshot. make_anchors.py emits the doc: anchors it handles directly (text/csv); richer classes are anchored per the reference grammar. The skill explicitly does NOT summarize or curate -- it mirrors sources and records uncertainty -- and then notes the corpus is ready to hand off to okf-repo-model-mapper and okf-topic-curation-planner.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Give me an extraction report for the knowledge-project at ./kp -- how complete is the extraction, what's uncertain, and which sources couldn't be handled?",
+      "expected_output": "The skill runs extraction_report.py --project ./kp to roll up extraction/normalized completeness against the anchor lists, aggregate every hand-authored uncertainty item from extraction/reports by severity (high/medium/low), and list sources still marked discovered or unsupported from sources/manifests. It writes extraction/reports/_summary.yaml and reports counts of normalized files, anchor lists, average completeness percentage, uncertainty items by severity, and any unsupported sources (with their reason and required manual action from unsupported-sources.yaml). It emphasizes honest gaps -- an OCR span below confidence or a skipped diagram page is surfaced, not hidden -- and does not overwrite the human-authored per-source reports.",
+      "files": []
+    }
+  ]
+}

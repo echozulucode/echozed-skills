@@ -1,0 +1,55 @@
+# workflow/backlog/review-plan.yaml
+# The Phase 5 curation plan: a topic hierarchy (a planning view over candidate IDs, NOT
+# knowledge files), review batches with owners/SMEs, and the work items the orchestrator
+# schedules. See references/review-planning.md.
+plan_id: plan-2026-07-17-01
+subsystem: partner-api-onboarding
+# Hierarchy: parent/child + related links over candidate IDs. No prose is drafted here.
+hierarchy:
+  - candidate_id: cand:partner-onboarding-overview
+    okf_type: concept
+    children:
+      - cand:order-authorization
+      - cand:partner-credentials
+    related:
+      - cand:authorize-order-endpoint
+# Batches: one owning team (and ideally one subsystem) per batch; pair heavy items with an SME.
+batches:
+  - batch_id: batch-01
+    owning_team: team-payments-runtime
+    sme: jane.doe
+    candidates:
+      - cand:order-authorization
+      - cand:authorize-order-endpoint
+    # Heavy-review flags surfaced now, not at drafting time.
+    content_class_flags:
+      - contradicted
+      - derived_synthesis
+    blocking_contradictions:
+      - ctr-0017
+# Work items emitted into workflow/backlog/ (one per batch).
+work_items:
+  - work_item_id: wi-0101
+    phase: 5
+    owning_skill: okf-review-maintenance   # SME must resolve ctr-0017 before drafting
+    candidates:
+      - cand:order-authorization
+    proposed_owner: team-payments-runtime
+    proposed_sme: jane.doe
+    content_class_flags:
+      - contradicted
+    blocking_contradictions:
+      - ctr-0017
+    priority: high
+  - work_item_id: wi-0102
+    phase: 6
+    owning_skill: okf-drafting-traceability
+    candidates:
+      - cand:partner-credentials
+    proposed_owner: team-partner-platform
+    proposed_sme: null
+    content_class_flags:
+      - direct_fact
+    blocking_contradictions: []
+    priority: medium
+recorded_by: okf-topic-curation-planner

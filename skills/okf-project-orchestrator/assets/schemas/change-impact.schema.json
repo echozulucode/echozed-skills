@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/change-impact.schema.json",
+  "title": "Change-impact record",
+  "description": "Deterministically computed from a diff between two baselines, then narrated by AI. Maps changed sources to impacted claims/concepts via anchors so revalidation stays targeted.",
+  "type": "object",
+  "required": ["change_set_id", "changed_sources", "impacted_claims", "impacted_concepts"],
+  "properties": {
+    "change_set_id": { "type": "string" },
+    "changed_sources": { "type": "array", "items": { "type": "string" }, "description": "Anchors of changed sources, e.g. repo:partner-api@2fa113b." },
+    "impacted_claims": { "type": "array", "items": { "type": "string" } },
+    "impacted_concepts": { "type": "array", "items": { "type": "string" } },
+    "impact_reason": { "type": "array", "items": { "type": "string" } },
+    "recommended_actions": { "type": "array", "items": { "type": "string" } },
+    "priority": { "type": "string", "enum": ["low", "medium", "high"] }
+  },
+  "additionalProperties": true
+}

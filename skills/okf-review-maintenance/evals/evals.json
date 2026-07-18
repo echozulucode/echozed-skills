@@ -1,0 +1,23 @@
+{
+  "skill_name": "okf-review-maintenance",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "partner-api's authorize endpoint changed from sync to async in commit 2fa113b. Tell me which concepts and claims in the knowledge base are impacted, and draft the correction record.",
+      "expected_output": "Loads okf-review-maintenance. Runs the diff-driven maintenance workflow: uses diff_pipeline.py (or --changed-files fallback) to resolve the changed source through repo:/spec: anchors to impacted_claims and impacted_concepts, emitting a change-impact.yaml matching change-impact.schema.json (changed_sources like repo:partner-api@2fa113b, impact_reason operation_response_changed, priority high). Then drafts a correction record (corr-*) matching correction.schema.json with applies_to.concept_id/claim_id, correction_type changed_interface, previous_statement/new_statement, reason, evidence anchors, status proposed, and downstream_actions (rebuild_search_index, notify_owner). States that approval requires a named reviewer, that only impacted claims flip to revalidation_required, and that it does not rewrite the concept body.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "Prepare an SME packet for the order-authorization claims before Thursday's review.",
+      "expected_output": "Loads okf-review-maintenance and runs the SME review workflow. Reads the concept frontmatter, and for each claim assembles an evidence-led packet (via sme_packet.py) with the claim, its citation anchors, any contradiction ref, ONE focused question drawn from the first-release question set (e.g. API behavior with desired output validated/partially_validated/drift_detected), and the desired output shape. Notes that high-risk claims require a named reviewer and that the answer becomes a typed review/correction/invalidation record rather than a loose chat.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Run a freshness sweep over the knowledge bundle and tell me what's overdue for review.",
+      "expected_output": "Loads okf-review-maintenance and runs freshness_scan.py over the knowledge/ bundle, flagging every concept whose review_due is before today. Explains that stale concepts become SME review packets rather than being served as current truth, and does not edit anything beyond opening review items / status where appropriate.",
+      "files": []
+    }
+  ]
+}

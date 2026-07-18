@@ -1,0 +1,40 @@
+# One pinned source in the corpus. Field names match _schemas/source-manifest.schema.json.
+# Repositories pin a baseline_commit; file-based sources pin a content_hash.
+# Required: source_id, source_kind, authority_scope, status.
+# owners / authority_scope / products are JUDGMENT fields — confirm with the user, do not guess.
+
+# --- Example A: a git repository (pinned by commit) ---
+source_id: repo:payments-core
+source_kind: repository            # repository | document | spreadsheet | presentation | openapi |
+                                   # asyncapi | sysml | diagram | sme_interview | other
+repo_url: git@example.com:org/payments-core.git
+default_branch: main
+baseline_commit: "9d0132f"         # git rev-parse HEAD at inventory time
+content_hash: null                 # not used for repositories
+path: corpus/payments-core
+owners: [team-payments-runtime]    # judgment: confirm with the user
+authority_scope: implemented_behavior   # implemented_behavior | contract | event_contract | intent |
+                                        # operations | rationale | design_authority
+products: [payments-core]
+contains:
+  languages: [java, kotlin]
+  contracts: [openapi]
+  diagrams: [mermaid, plantuml]
+status: inventoried                # discovered | inventoried | extracted | unsupported
+
+# --- Example B: a file-based source (pinned by sha256 content hash) ---
+# source_id: doc:3f9a1c8b7e2d
+# source_kind: document
+# repo_url: null
+# default_branch: null
+# baseline_commit: null
+# content_hash: "3f9a1c8b7e2d...<full sha256>"
+# path: corpus/docs/authorization-design.pdf
+# owners: [team-payments-runtime]
+# authority_scope: intent
+# products: [payments-core]
+# contains:
+#   languages: []
+#   contracts: []
+#   diagrams: []
+# status: extracted

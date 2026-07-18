@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okf.local/schemas/source-manifest.schema.json",
+  "title": "Source manifest",
+  "description": "One pinned source in the corpus. Repositories pin a commit; files pin a content hash.",
+  "type": "object",
+  "required": ["source_id", "source_kind", "authority_scope", "status"],
+  "properties": {
+    "source_id": { "type": "string", "description": "e.g. repo:payments-core or doc:<hash>." },
+    "source_kind": {
+      "type": "string",
+      "enum": ["repository", "document", "spreadsheet", "presentation", "openapi", "asyncapi", "sysml", "diagram", "sme_interview", "other"]
+    },
+    "repo_url": { "type": "string" },
+    "default_branch": { "type": "string" },
+    "baseline_commit": { "type": "string", "description": "Pinned commit for repositories." },
+    "content_hash": { "type": "string", "description": "sha256 for file-based sources." },
+    "path": { "type": "string" },
+    "owners": { "type": "array", "items": { "type": "string" } },
+    "authority_scope": {
+      "type": "string",
+      "enum": ["implemented_behavior", "contract", "event_contract", "intent", "operations", "rationale", "design_authority"]
+    },
+    "products": { "type": "array", "items": { "type": "string" } },
+    "contains": {
+      "type": "object",
+      "properties": {
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "contracts": { "type": "array", "items": { "type": "string" } },
+        "diagrams": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "status": {
+      "type": "string",
+      "enum": ["discovered", "inventoried", "extracted", "unsupported"]
+    }
+  },
+  "additionalProperties": true
+}

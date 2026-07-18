@@ -1,0 +1,36 @@
+# Extraction report for one source (or a rolled-up batch). Completeness + honest uncertainty.
+# Faithful extraction is NOT curation: describe what was lost, never guess the missing content.
+# scripts/extraction_report.py computes the completeness roll-up; author the uncertainty items by hand.
+
+source_id: doc:3f9a1c8b7e2d
+path: corpus/docs/authorization-design.pdf
+
+extractor:
+  tool: tesseract                  # pdf-text-layer | zipfile-xml | pandoc | grobid | tesseract | stdlib
+  version: "5.3.4"
+  settings: "--dpi 300 --psm 6"    # non-default settings, for reproducibility
+
+completeness:
+  units_total: 24                  # pages / slides / sheets
+  units_extracted: 22
+  units_skipped: 2
+  percent: 92
+  anchors_emitted: 41
+
+uncertainty:
+  - kind: ocr_low_confidence       # see references/unsupported-and-uncertainty.md for the kinds
+    location: page=17
+    severity: high                 # low | medium | high
+    note: "Scanned page, faint print; several field names below 60% OCR confidence."
+  - kind: page_skipped
+    location: page=20
+    severity: high
+    note: "Full-page diagram image; no text layer, OCR produced noise only. Registered separately."
+  - kind: table_flattened
+    location: page=8
+    severity: medium
+    note: "Pricing table lost row/column structure; values preserved in reading order."
+
+status: extracted                  # extracted | partial | unsupported
+notes: >-
+  Text layer used for pp.1-16; OCR for pp.17-19; p.20 diagram registered in unsupported-sources.yaml.

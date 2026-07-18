@@ -1,0 +1,3 @@
+interface:
+  display_name: "OKF Project Orchestrator"
+  short_description: "Plan, scaffold, and govern a traceable OKF knowledge base"

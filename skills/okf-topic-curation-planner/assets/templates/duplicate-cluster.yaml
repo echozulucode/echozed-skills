@@ -1,0 +1,24 @@
+# candidates/merges/<cluster-id>.yaml
+# A cluster of candidate topics that lexical dedup found similar. Emitted by
+# scripts/cluster_candidates.py as a SUGGESTION. A human (or you, then a human)
+# picks the canonical candidate and marks the rest `duplicate`; the script never
+# merges automatically.
+cluster_id: merge-0003
+method: word_shingle_jaccard
+threshold: 0.5
+# Highest-scoring / most-evidenced candidate proposed as the survivor. Confirm with a human.
+proposed_canonical: cand:order-authorization
+members:
+  - candidate_id: cand:order-authorization
+    similarity: 1.0
+  - candidate_id: cand:authorize-order-endpoint
+    similarity: 0.72
+  - candidate_id: cand:card-not-present-auth
+    similarity: 0.58
+# Why they cluster (AI note, human-triaged): overlapping title+summary and shared evidence anchors.
+rationale: >-
+  All three describe the card-not-present authorization path and share the AuthorizeOrderService
+  symbol and the /orders/authorize operation anchor.
+# Set once a human decides. Until then this is only a suggestion.
+resolution: proposed        # proposed | merged | kept_separate
+recorded_by: okf-topic-curation-planner

@@ -1,0 +1,30 @@
+# contract-map.yaml — OpenAPI/AsyncAPI operations + contract-to-code links (analysis/interfaces/)
+# Operations are emitted deterministically by scripts/map_openapi.py / map_asyncapi.py.
+# The implemented_by links are AI interpretation and get reviewed.
+kind: contract-map
+spec_name: partner-api
+spec_type: openapi                     # openapi | asyncapi
+version: "2026-06-01"                  # from info.version
+source_file: sources/contracts/partner-api.yaml
+operations:
+  - operation_id: authorizeOrder
+    method: post
+    path: /orders/authorize
+    # Both anchor forms are emitted; prefer the operationId form downstream.
+    anchor_operation_id: spec:partner-api@2026-06-01#authorizeOrder
+    anchor_pointer: spec:partner-api@2026-06-01#/paths/~1orders~1authorize/post
+    authority_scope: contract          # the PROMISE (contract), distinct from implemented behavior
+# Contract-to-code edges. Keep authority_scope distinct: contract = promise, code = implemented.
+contract_symbol_links:
+  - operation_anchor: spec:partner-api@2026-06-01#authorizeOrder
+    implemented_by: repo:partner-api@a1b2c3d#com.acme.partner.OrderController.authorize
+    interpretation: implements         # implements | partial | candidate | unknown
+    confidence: medium
+    evidence: "@PostMapping(\"/orders/authorize\") on OrderController.authorize"
+    contract_authority_scope: contract
+    code_authority_scope: implemented
+# Operations (or links) that could not be resolved. Visible-unresolved is fine; wrong is not.
+unresolved:
+  - operation_anchor: spec:partner-api@2026-06-01#refundOrder
+    target: implementing code symbol
+    reason: "no route-to-handler mapping found by regex; needs a Semgrep route rule or CodeQL"

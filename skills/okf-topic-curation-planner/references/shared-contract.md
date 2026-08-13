@@ -70,3 +70,28 @@ hand-edit a candidate into a state that skips its required artifact.
 Lexical dedup and linting are **deterministic** (scripts). Topic proposal, scope/type classification, and
 contradiction explanation are **AI proposals**, always human-triaged. Accepting a candidate, approving a
 merge, resolving a contradiction, and designating authority are **human** decisions.
+
+## OKF v0.2 field contract (profile 2.0.0)
+
+The suite targets **OKF v0.2**. Four rules every skill shares, repeated here so this file stands alone:
+
+1. **`status` is derived; `review_status` is authoritative.** v0.2 5.4 claims `status` for a three-value
+   lifecycle (`draft`/`stable`/`deprecated`), so the profile's seven-value governance vocabulary moved to
+   `review_status`. Mapping: `draft`,`needs_review`,`disputed` -> `draft`; `reviewed`,`approved` ->
+   `stable`; `superseded`,`invalidated` -> `deprecated`.
+   **Scope limit:** this rename applies *only to OKF concept frontmatter*. The `status` field on source
+   manifests, candidate topics, workflow ledger items, and correction/invalidation records is unrelated
+   project machinery outside the bundle and keeps its name. Do not "fix" those.
+2. **`generated: {by, at}` replaces `timestamp`;** `verified: [{by, at}]` records confirmation and is
+   written only by `okf-review-maintenance`. A bare `verified` mapping reads as a one-element list.
+3. **Actors** (`generated.by`, `verified[].by`) are `human:<id>`, `process:<id>`, or
+   `<producer>/<version>`. Trust tiering keys off the literal `human:` prefix (v0.2 5.3):
+   no `verified` ⇒ *unverified*, non-`human:` only ⇒ *machine-confirmed*, any `human:` ⇒
+   *human-reviewed*. `sources[].author` additionally accepts `team:`/`org:`/`publisher:`.
+4. **`sources` is derived from `citations`** — one entry per distinct anchor, id from
+   `_okf.source_id()` (strip scheme, lowercase, collapse non-alphanumeric runs to `-`, full hash never a
+   prefix). That id is the markdown footnote label attributing the claim, so intake and drafting must
+   derive it identically.
+
+Also: `stale_after` (absolute `YYYY-MM-DD`, stale *on* the date) is the v0.2 name for `review_due`; only
+a bundle-root `index.md` may carry frontmatter, and only `okf_version: "0.2"`.

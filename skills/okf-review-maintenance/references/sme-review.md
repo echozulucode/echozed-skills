@@ -15,6 +15,7 @@ Current evidence:
   - <anchor>                      # e.g. repo:payments-core@9d0132f#...authorize
   - <anchor>                      # e.g. spec:partner-api@2026-06-01#/paths/~1orders~1authorize/post
 Contradiction (if any):          <contradiction record ref, or "none">
+Trust tier now:                  <unverified | machine-confirmed | human-reviewed>
 Question for SME:                <ONE focused question — see the question set>
 Desired output:                  <the exact answer shape you need back>
 Decision:                        <SME fills: confirmed | correction | invalidation | disputed>
@@ -23,6 +24,36 @@ Reviewed_by:                     <named reviewer — REQUIRED for high-risk clai
 
 `scripts/sme_packet.py --concept <path>` generates this scaffold from a concept's `citations` and
 `related_*` anchors; you fill the question and desired output from the set below.
+
+## What a decision writes back (OKF v0.2)
+
+This is the skill that owns the `verified` field, and it is the only one that may write it. A recorded
+decision updates **three** things on the concept, together:
+
+```yaml
+verified:                                      # v0.2 §5.2 -- append, never overwrite
+  - { by: human:jane.doe, at: "2026-08-20T09:00:00Z" }
+review_status: reviewed                        # profile governance (was `status` in profile 1.0.0)
+status: stable                                 # v0.2 §5.4, DERIVED from review_status
+```
+
+- **`verified` is evidence, not a flag.** It is a list of independent confirmation events, so a human
+  sign-off and a later nightly process check coexist. Append; the latest `at` answers "how recently."
+  A single verifier may be written as a bare `{by, at}` mapping — consumers must read that as a
+  one-element list.
+- **The actor prefix is load-bearing.** Consumers derive a trust tier from `verified` alone (§5.3):
+  no key ⇒ **unverified**, non-`human:` actors only ⇒ **machine-confirmed**, at least one `human:<id>`
+  ⇒ **human-reviewed**. A reviewer recorded as `jane.doe` instead of `human:jane.doe` silently
+  downgrades a human sign-off to machine output.
+- **Never write `verified` without a review record.** The field and the typed record are two halves of
+  the same act; a `verified` event with nothing behind it fabricates human sign-off, which is exactly
+  what the tiers exist to prevent.
+- **`status` is derived, never hand-set.** `draft`/`needs_review`/`disputed` → `draft`;
+  `reviewed`/`approved` → `stable`; `superseded`/`invalidated` → `deprecated`.
+
+Freshness is a separate axis: `stale_after` (with the legacy `review_due` as its governance twin) is
+what `freshness_scan.py` reads. A concept can be `stable` and stale at once — that is the signal to open
+a packet, not a state that changes itself.
 
 ## First-release SME question set
 
@@ -52,10 +83,16 @@ prose — they are the values a reviewer returns, so a correction/invalidation/s
 
 ## High-risk claims need a named reviewer
 
-A high-risk claim cannot go `verified → approved` without a **named** `reviewed_by`. An SME statement that
-is the *only* support for a high-risk fact stays `needs_evidence_followup` — tacit knowledge clarifies and
-triages, it does not by itself canonize a high-risk fact. This is the line between "an AI wrote it" and "a
-human owns it."
+A high-risk claim cannot reach `approved` without a **named** `reviewed_by` and a matching
+`verified: {by: human:<id>, at: ...}` event on the concept. An SME statement that is the *only* support
+for a high-risk fact stays `needs_evidence_followup` — tacit knowledge clarifies and triages, it does not
+by itself canonize a high-risk fact. This is the line between "an AI wrote it" and "a human owns it",
+and since v0.2 that line is machine-readable: the **human-reviewed** trust tier is exactly the assertion
+that a person put their name on it.
+
+Note the word `verified` does double duty and the two uses must not be conflated: `review_status:
+verified` is a position in the workflow (between `awaiting_review` and `approved`), while `verified:`
+in frontmatter is the list of confirmation events. See `_conventions/state-model.md`.
 
 ## Why packets beat vague conversation
 

@@ -21,8 +21,21 @@ gates:
     description: Every high-risk claim has a named-reviewer record.
     required: true
   freshness:
-    description: No approved concept past its review_due at publish time.
+    description: No approved concept past its stale_after (or legacy review_due) at publish time.
     required: false
+  okf_v02_conformance:
+    description: >-
+      Every concept satisfies OKF v0.2: `status` in draft|stable|deprecated and consistent with
+      `review_status`; `generated` a mapping whose `by` follows the actor convention; `verified`
+      normalizes to a list of {by, at}; `stale_after` an absolute date; `sources` and the body
+      footnotes resolve both ways; only the bundle-root index.md carries frontmatter, and only
+      `okf_version`.
+    required: true
+  human_reviewed_before_publish:
+    description: >-
+      Every concept in the published baseline carries a `verified` event by a `human:` actor --
+      the human-reviewed trust tier (v0.2 5.3). Machine-confirmed alone is not publishable.
+    required: true
   traceability_coverage:
     description: Fraction of approved claims traced to anchors.
     required: true

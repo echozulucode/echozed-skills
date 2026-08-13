@@ -21,6 +21,17 @@ contains:
   contracts: [openapi]
   diagrams: [mermaid, plantuml]
 status: inventoried                # discovered | inventoried | extracted | unsupported
+                                   # NOTE: this is SOURCE status, unrelated to a concept's
+                                   # `review_status` / OKF v0.2 `status`. It keeps its name.
+
+# OKF v0.2 5.1 credibility signals. Drafting lifts these into each `sources` entry so a consumer can
+# judge a concept by judging what it was extracted from. OKF records SIGNALS, not a score.
+# Omit any signal you do not actually have -- an absent signal is honest, a fabricated one is not.
+credibility:
+  author: team:payments-runtime    # human: | process: | team: | org: | publisher:
+  last_modified: "2026-06-18"        # when the SOURCE last changed; NOT when a concept was written
+  usage_count: null                # usually unavailable for a static corpus; omit rather than guess
+  # usage_window: { from: 2026-06-01, to: 2026-06-30 }   # required if usage_count is set
 
 # --- Example B: a file-based source (pinned by sha256 content hash) ---
 # source_id: doc:3f9a1c8b7e2d

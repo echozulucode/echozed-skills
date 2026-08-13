@@ -27,7 +27,8 @@ move; the rest of the baseline stays `published`. This keeps revalidation target
 
 ## What each step may write
 
-Only `generated/change-impact/*` (the record), concept `status` fields (the targeted flip), and
+Only `generated/change-impact/*` (the record), concept `review_status`/`status` fields (the
+targeted flip; `status` follows `review_status` under the documented mapping), and
 `reviews/*` (the packets/corrections it spawns). The pipeline never edits `sources/*`, `extraction/*`, or
 concept body prose — a changed source is a new pinned baseline, not an in-place edit to evidence.
 

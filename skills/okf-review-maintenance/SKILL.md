@@ -9,7 +9,7 @@ description: >-
   and you need the impacted concepts/claims, a source or contract change event, a draft awaiting SME
   sign-off, a stale review_due date, or a contradiction needing a ruling. Phase 7 and Phase 10 of the
   OKF suite; consumes drafts from okf-drafting-traceability, reports change-impact to
-  okf-project-orchestrator. Writes ONLY into reviews/*, concept status fields, and
+  okf-project-orchestrator. Writes ONLY into reviews/*, concept review_status/status/verified fields, and
   generated/change-impact/* — never evidence, extraction, or concept prose. Deterministic diff/anchor
   resolution first, AI narration second, a named human owns approvals.
 ---
@@ -29,12 +29,41 @@ artifact, no anchor, no owner, and nothing a validator or a future diff can reco
 evidence-led packet forces exactly one question per claim against the specific evidence, and its answer
 becomes a typed record. That is the difference between "an AI said so" and "a named human owns this."
 
+## OKF v0.2: this skill owns `verified`
+
+Since OKF v0.2 a review decision is not only a record in `reviews/` — it also writes a machine-readable
+confirmation event onto the concept:
+
+```yaml
+verified:                                  # append, never overwrite; a bare mapping = a one-element list
+  - { by: human:jane.doe, at: "2026-08-20T09:00:00Z" }
+review_status: reviewed                    # profile governance token (was `status` in profile 1.0.0)
+status: stable                             # OKF v0.2 5.4, DERIVED from review_status
+```
+
+Three things to get right:
+
+1. **The `human:` prefix is load-bearing.** Consumers derive a trust tier from `verified` alone: no key
+   ⇒ *unverified*, non-`human:` actors only ⇒ *machine-confirmed*, at least one `human:<id>` ⇒
+   *human-reviewed*. A reviewer recorded as `jane.doe` silently downgrades a human sign-off.
+2. **Never write `verified` without a review record.** The event and the typed record are two halves of
+   one act. An event with nothing behind it fabricates human sign-off — the exact failure the trust
+   tiers exist to prevent.
+3. **`status` is derived, never hand-set.** `draft`/`needs_review`/`disputed` → `draft`;
+   `reviewed`/`approved` → `stable`; `superseded`/`invalidated` → `deprecated`.
+
+Beware the word collision: `review_status: verified` is a *position in the workflow*, while `verified:`
+in frontmatter is the *list of confirmation events*. Different things; see `_conventions/state-model.md`.
+
 ## Write boundary (do not cross)
 
 This skill writes **only**:
 
 - `reviews/*` — SME packets, review records, correction records, invalidation records.
-- concept **`status` fields** in `knowledge/**.md` frontmatter — the single state token, never the body prose.
+- concept **`review_status`, `status`, and `verified` fields** in `knowledge/**.md` frontmatter — the
+  state tokens and the confirmation events, never the body prose. `review_status` is the governance
+  token; OKF v0.2 `status` (`draft`/`stable`/`deprecated`) is derived from it; `verified` is an
+  append-only list of `{by, at}` and this skill is the only one permitted to write it.
 - `generated/change-impact/*` — computed impact records (derived; safe to delete and rebuild).
 
 It must **not** edit intake baselines (`sources/*`), `extraction/*`, `analysis/*`, `candidates/*`, or any
@@ -67,7 +96,7 @@ transition without it (see the state model). The scripts do the mapping; a perso
 
 Invalidated and superseded content is **retained for audit but filtered from the current baseline and from
 retrieval** — it is never served as current truth. An invalidation record marks the concept/claim and
-(optionally) names the `superseded_by` replacement; the concept's `status` flips to `invalidated` or
+(optionally) names the `superseded_by` replacement; the concept's `review_status` flips to `invalidated` or
 `superseded`, and derived search/onboarding indexes rebuild to exclude it. The evidence and the old
 statement stay on disk so the audit trail is complete. Never delete an invalidated concept to "clean up."
 
@@ -90,16 +119,19 @@ Run when a draft reaches `awaiting_review`, when a review is due, or when a cont
    (`assets/templates/`). High-risk claims MUST carry a named `reviewed_by`; an SME-only high-risk fact
    with no corroborating evidence stays `needs_evidence_followup`, not `approved`.
 4. **Record the outcome.**
-   - *Confirmed* → note the review record; `status` may advance `awaiting_review → verified` (then a
+   - *Confirmed* → note the review record, append `verified: {by: human:<id>, at: <ISO 8601>}` to the
+     concept, and advance `review_status` `needs_review → reviewed` with the derived `status: stable`
+     (then a
      human approval advances `verified → approved`).
    - *Wrong-now* → write a **correction** record (`correction.yaml`) with `previous_statement`,
      `new_statement`, `reason`, `evidence`, `reviewed_by`, `downstream_actions`. Reopen drafting to update
      the prose — the correction does not rewrite it.
-   - *No-longer-valid* → write an **invalidation** record (`invalidation.yaml`); set `status` to
+   - *No-longer-valid* → write an **invalidation** record (`invalidation.yaml`); set `review_status` to
      `invalidated` (or `superseded` with `superseded_by`). Content is retained but filtered.
    - *Contradicted* → keep the claim visible only with a `disputed` marker + contradiction record; route
      the "which governs release X?" question to the SME rather than picking a winner.
-5. **Update status + hand back.** Change only the `status` token. Report the new records and any reopened
+5. **Update status + hand back.** Change only the `review_status` token, the `status` derived from it,
+   and the appended `verified` event. Report the new records and any reopened
    work items to `okf-project-orchestrator`. Record fields and downstream actions:
    `references/corrections-and-invalidations.md`.
 

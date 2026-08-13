@@ -14,6 +14,17 @@ notes: >-
   API behavior no longer matches the published contract for release 2026.3; endpoint is now asynchronous.
 follow_up_records:
   - corr-0042                         # correction / invalidation ids this decision produced
+# The v0.2 confirmation event this decision produces. Append to the concept's `verified` list.
+# The `human:` prefix is required for a human sign-off -- it is what yields the human-reviewed
+# trust tier (v0.2 5.3). Omit this block for a `correction` or `invalidation` decision.
+verified_event:
+  by: human:jane.doe
+  at: "2026-07-17T09:00:00Z"
+
 status_change:
-  from: awaiting_review               # only the status token may be changed by this skill
+  # Governance token on the concept. The OKF v0.2 `status` is derived from it and written to match
+  # (draft|needs_review|disputed -> draft; reviewed|approved -> stable;
+  #  superseded|invalidated -> deprecated).
+  field: review_status
+  from: awaiting_review               # only these tokens may be changed by this skill
   to: revalidation_required

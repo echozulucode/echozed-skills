@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """
-Freshness / review-due sweep over an OKF knowledge bundle.
+Freshness sweep over an OKF knowledge bundle.
 
-Walk knowledge/**/*.md, read each concept's frontmatter `review_due`, and flag every concept whose
-review_due is strictly before --today (default: today's date). Stale concepts should become SME review
-packets rather than being served as current truth.
+Walk knowledge/**/*.md and flag every concept that is stale. OKF v0.2 5.5 defines staleness as
+`today >= stale_after`, using an ABSOLUTE date rather than a relative TTL precisely so the decision is a
+plain date comparison with no reference to when the concept was read. `stale_after` is read first; the
+profile's legacy `review_due` is the fallback for documents that have not been migrated.
+
+Note the boundary difference: v0.2 says stale ON the date (`>=`), where `review_due` was historically
+read as overdue only AFTER it (`<`). This script follows the spec -- a concept is stale on its
+`stale_after` day.
+
+Stale concepts should become SME review packets rather than being served as current truth. Freshness is
+an axis of its own: a concept can be `status: stable`, human-reviewed, and stale at the same time.
 
 Usage:
     python freshness_scan.py --knowledge path/to/knowledge [--today YYYY-MM-DD]
@@ -47,12 +55,15 @@ def scan(knowledge_dir, today):
         if not fm:
             continue
         concept_id = fm.get("concept_id") or str(path)
-        due_raw = fm.get("review_due")
+        # v0.2 `stale_after` wins; `review_due` is the pre-migration fallback.
+        source_key = "stale_after" if fm.get("stale_after") is not None else "review_due"
+        due_raw = fm.get(source_key)
         due = _parse_date(due_raw)
         if due is None:
             undated.append((concept_id, str(path), due_raw))
             continue
-        if due < today:
+        # v0.2 5.5: stale ON the date, not after it.
+        if (today >= due) if source_key == "stale_after" else (due < today):
             stale.append((concept_id, str(path), due))
         else:
             ok += 1
@@ -60,7 +71,9 @@ def scan(knowledge_dir, today):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Flag OKF concepts past their review_due date.")
+    ap = argparse.ArgumentParser(
+        description="Flag OKF concepts that are stale per `stale_after` (v0.2 5.5), falling back to "
+                    "the legacy `review_due`.")
     ap.add_argument("--knowledge", required=True, help="Path to the knowledge/ bundle.")
     ap.add_argument("--today", help="Reference date YYYY-MM-DD (default: system today).")
     args = ap.parse_args(argv)
@@ -78,13 +91,14 @@ def main(argv=None):
     print("Freshness sweep as of %s  (root: %s)" % (today.isoformat(), root))
     print("  up-to-date: %d   stale: %d   undated: %d" % (ok, len(stale), len(undated)))
     if stale:
-        print("\nOVERDUE (review_due in the past) — open an SME review packet for each:")
+        print("\nSTALE (stale_after reached, or legacy review_due past) -- open an SME review packet "
+              "for each:")
         for cid, path, due in sorted(stale, key=lambda r: r[2]):
             print("  [%s] %s  (due %s)  %s" % ("STALE", cid, due.isoformat(), path))
     if undated:
-        print("\nNO review_due (cannot assess freshness):")
+        print("\nNO stale_after / review_due (cannot assess freshness):")
         for cid, path, raw in undated:
-            print("  [%s] %s  (review_due=%r)  %s" % ("UNDATED", cid, raw, path))
+            print("  [%s] %s  (stale_after/review_due=%r)  %s" % ("UNDATED", cid, raw, path))
     if not stale and not undated:
         print("\nAll concepts are within their review window.")
 

@@ -4,36 +4,166 @@
   "title": "Source manifest",
   "description": "One pinned source in the corpus. Repositories pin a commit; files pin a content hash.",
   "type": "object",
-  "required": ["source_id", "source_kind", "authority_scope", "status"],
+  "required": [
+    "source_id",
+    "source_kind",
+    "authority_scope",
+    "status"
+  ],
   "properties": {
-    "source_id": { "type": "string", "description": "e.g. repo:payments-core or doc:<hash>." },
+    "source_id": {
+      "type": "string",
+      "description": "e.g. repo:payments-core or doc:<hash>."
+    },
     "source_kind": {
       "type": "string",
-      "enum": ["repository", "document", "spreadsheet", "presentation", "openapi", "asyncapi", "sysml", "diagram", "sme_interview", "other"]
+      "enum": [
+        "repository",
+        "document",
+        "spreadsheet",
+        "presentation",
+        "openapi",
+        "asyncapi",
+        "sysml",
+        "diagram",
+        "sme_interview",
+        "other"
+      ]
     },
-    "repo_url": { "type": "string" },
-    "default_branch": { "type": "string" },
-    "baseline_commit": { "type": "string", "description": "Pinned commit for repositories." },
-    "content_hash": { "type": "string", "description": "sha256 for file-based sources." },
-    "path": { "type": "string" },
-    "owners": { "type": "array", "items": { "type": "string" } },
+    "repo_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Clone URL for repository sources. Null for file-based sources."
+    },
+    "default_branch": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Default branch for repository sources. Null for file-based sources."
+    },
+    "baseline_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Pinned commit for repository sources. Null for file-based sources, which pin a content_hash instead."
+    },
+    "content_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "sha256 for file-based sources. Null for repository sources, which pin a baseline_commit instead."
+    },
+    "path": {
+      "type": "string"
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "authority_scope": {
       "type": "string",
-      "enum": ["implemented_behavior", "contract", "event_contract", "intent", "operations", "rationale", "design_authority"]
+      "enum": [
+        "implemented_behavior",
+        "contract",
+        "event_contract",
+        "intent",
+        "operations",
+        "rationale",
+        "design_authority"
+      ]
     },
-    "products": { "type": "array", "items": { "type": "string" } },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "contains": {
       "type": "object",
       "properties": {
-        "languages": { "type": "array", "items": { "type": "string" } },
-        "contracts": { "type": "array", "items": { "type": "string" } },
-        "diagrams": { "type": "array", "items": { "type": "string" } }
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "diagrams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       },
       "additionalProperties": true
     },
     "status": {
       "type": "string",
-      "enum": ["discovered", "inventoried", "extracted", "unsupported"]
+      "enum": [
+        "discovered",
+        "inventoried",
+        "extracted",
+        "unsupported"
+      ],
+      "description": "SOURCE lifecycle. Unrelated to a concept's `review_status` or the OKF v0.2 `status`; this field keeps its name because a source manifest is project machinery outside the OKF bundle."
+    },
+    "credibility": {
+      "type": "object",
+      "description": "OKF v0.2 \u00a75.1 credibility signals for this source. Drafting lifts these into each `sources` entry. OKF records signals, not a score. Omit a signal you do not have -- an absent signal is honest, a fabricated one poisons the trust model.",
+      "properties": {
+        "author": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:human:[A-Za-z0-9._-]+|process:[A-Za-z0-9._-]+|team:[A-Za-z0-9._-]+|org:[A-Za-z0-9._-]+|publisher:[A-Za-z0-9._-]+|[A-Za-z0-9._-]+/[A-Za-z0-9._-]+)$",
+          "description": "Who or what produced the source. Authority signal."
+        },
+        "last_modified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "When the SOURCE last changed. Recency signal, distinct from a concept's generated.at."
+        },
+        "usage_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "How often the resource was exercised over `usage_window`. Coarse -- liveness and trend, not a ranking. Usually unavailable for a static corpus."
+        },
+        "usage_window": {
+          "type": "object",
+          "description": "Required when usage_count is set; frames it with a date range.",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
     }
   },
   "additionalProperties": true

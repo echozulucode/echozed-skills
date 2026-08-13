@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _okf import read_frontmatter, valid_anchor  # noqa: E402
+from _okf import derive_status, read_frontmatter, trust_tier, valid_anchor  # noqa: E402
 
 
 # Topic -> (question, desired output) from the first-release SME question set.
@@ -103,19 +103,31 @@ def build_packet(concept_path):
     smes = fm.get("smes") or fm.get("reviewers") or []
     if isinstance(smes, str):
         smes = [smes]
-    review_due = fm.get("review_due") or "<YYYY-MM-DD>"
+    # v0.2 `stale_after` first; `review_due` is the pre-migration fallback.
+    due = fm.get("stale_after") or fm.get("review_due") or "<YYYY-MM-DD>"
+    review_status = fm.get("review_status") or fm.get("status") or "<unset>"
+    tier = trust_tier(fm)
 
     lines = []
     lines.append("# SME review packet — %s" % title)
     lines.append("")
     lines.append("- concept_id: %s" % concept_id)
-    lines.append("- reviewer (SME): %s" % (", ".join(smes) if smes else "<name>"))
-    lines.append("- needed_by / review_due: %s" % review_due)
+    lines.append("- reviewer (SME): %s" % (", ".join(str(s) for s in smes) if smes else "<name>"))
+    lines.append("- review_status: %s   (OKF v0.2 status: %s)"
+                 % (review_status, fm.get("status") or derive_status(review_status) or "<unset>"))
+    lines.append("- trust tier now: %s" % tier)
+    lines.append("- needed_by / stale_after: %s" % due)
     lines.append("- prepared_by: okf-review-maintenance (sme_packet.py)")
     lines.append("")
     lines.append("One claim, one question, one decidable output. Each answer becomes a typed record "
                  "(review / correction / invalidation). High-risk claims REQUIRE a named reviewer.")
     lines.append("")
+    if tier == "unverified":
+        lines.append("This concept carries no `verified` event yet. Recording a decision here writes "
+                     "`verified: {by: human:<id>, at: <ISO 8601>}` alongside the `review_status` "
+                     "change — the `human:` prefix is what raises the derived trust tier to "
+                     "**human-reviewed** (OKF v0.2 5.3). Never write the event without a review record.")
+        lines.append("")
 
     citations = _citations(fm)
     related = _related_anchors(fm)
@@ -153,7 +165,8 @@ def build_packet(concept_path):
         lines.append("")
         lines.append("**SME decision:** <confirmed | correction | invalidation | disputed>")
         lines.append("**Answer / notes:** <SME fills>")
-        lines.append("**reviewed_by:** <named reviewer — required for high-risk>")
+        lines.append("**reviewed_by:** <named reviewer — required for high-risk; use the "
+                     "`human:<id>` actor form>")
         lines.append("**follow-up record:** <corr-... | inv-... | review-record ref | none>")
         lines.append("")
 

@@ -22,8 +22,8 @@ derived_from:
   - spec:partner-api@2026-06-01#/paths/~1orders~1authorize/post
 confidence: medium
 
-# For a contradicted claim, reference the contradiction record and keep status un-approved.
+# For a contradicted claim, reference the contradiction record and keep review_status un-approved.
 contradiction_ref: null
 
-status: needs_review
+review_status: needs_review   # derives OKF v0.2 status: draft
 generated_content: ai-assisted-reviewed

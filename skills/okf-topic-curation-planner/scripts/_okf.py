@@ -9,6 +9,10 @@ meets something it does not understand it raises, so a silent misparse never cor
 
 Every OKF skill ships a copy of this module so each skill stays self-contained and installable on its
 own. Keep the copies in sync when the anchor grammar or schema field names change.
+
+Targets OKF v0.2 / organizational profile 2.0.0. The v0.2 helpers (`valid_actor`, `derive_status`,
+`source_id`, `normalize_verified`, `trust_tier`) are shared deliberately: the source-id derivation in
+particular MUST be identical in intake and drafting, or footnote labels stop resolving.
 """
 
 import json
@@ -310,6 +314,86 @@ def valid_anchor(anchor):
     prefix = anchor.split(":", 1)[0] if ":" in anchor else ""
     pat = ANCHOR_PATTERNS.get(prefix)
     return bool(pat and pat.match(anchor))
+
+
+# ---------------------------------------------------------------------------
+# OKF v0.2 families (profile 2.0.0)
+# ---------------------------------------------------------------------------
+
+# OKF v0.2 §7 actor convention. Trust tiering keys off the literal `human:` prefix, so the
+# check is on the prefix, not on what looks like a person's name.
+ACTOR_RE = re.compile(r"^(?:human:[A-Za-z0-9._\-]+|process:[A-Za-z0-9._\-]+|[A-Za-z0-9._\-]+/[A-Za-z0-9._\-]+)$")
+
+# OKF v0.2 §5.4. `status` is derived from the profile's `review_status`; never hand-set.
+STATUS_VALUES = ("draft", "stable", "deprecated")
+REVIEW_STATUS_VALUES = (
+    "draft", "needs_review", "reviewed", "approved", "disputed", "superseded", "invalidated",
+)
+_REVIEW_STATUS_TO_STATUS = {
+    "draft": "draft",
+    "needs_review": "draft",
+    "disputed": "draft",
+    "reviewed": "stable",
+    "approved": "stable",
+    "superseded": "deprecated",
+    "invalidated": "deprecated",
+    # Generated catalog documents that were never routed through review.
+    "indexed": "stable",
+}
+
+_SCHEME_RE = re.compile(r"^(?:doc|repo|spec|model|diagram|sme):")
+_NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def valid_actor(value):
+    """True when `value` follows the OKF v0.2 §7 actor convention."""
+    return isinstance(value, str) and bool(ACTOR_RE.match(value.strip()))
+
+
+def derive_status(review_status):
+    """Map the profile's governance `review_status` onto the OKF v0.2 `status` vocabulary."""
+    return _REVIEW_STATUS_TO_STATUS.get(review_status)
+
+
+def source_id(anchor):
+    """Derive a stable `sources[].id` (and markdown footnote label) from an anchor.
+
+    Strip the scheme, lowercase, collapse every run of non-alphanumerics to a single hyphen.
+    The FULL hash is kept, never a prefix, so two anchors cannot collide on an id.
+    """
+    if not isinstance(anchor, str):
+        raise TypeError("anchor must be a string")
+    text = _SCHEME_RE.sub("", anchor.strip()).lower()
+    return _NON_ALNUM_RE.sub("-", text).strip("-")
+
+
+def normalize_verified(fm):
+    """Return `verified` as a list of {by, at}.
+
+    OKF v0.2 §5.2/§11: a consumer MUST treat a bare mapping as a one-element list.
+    """
+    value = (fm or {}).get("verified")
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        return [value]
+    if isinstance(value, list):
+        return value
+    raise ValueError("`verified` must be a mapping or a list of mappings, got %r" % type(value).__name__)
+
+
+def trust_tier(fm):
+    """Derive the OKF v0.2 §5.3 trust tier. Derived, never stored."""
+    events = normalize_verified(fm)
+    if not events:
+        return "unverified"
+    for event in events:
+        by = event.get("by") if isinstance(event, dict) else None
+        if isinstance(by, str) and by.startswith("human:"):
+            return "human-reviewed"
+    return "machine-confirmed"
 
 
 # ---------------------------------------------------------------------------

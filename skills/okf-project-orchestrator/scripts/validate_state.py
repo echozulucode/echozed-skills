@@ -4,6 +4,15 @@ Check that concept/candidate states in workflow/status.yaml are legal and that g
 This is the deterministic guard that keeps the ledger honest — e.g. nothing reaches `approved` without
 a review record. Standard library only (YAML via _okf).
 
+Scope note (OKF v0.2): this script validates the LEDGER's `status`, which is the workflow state machine
+spanning sources, candidates, concepts, and claims. It is a different field from the two that live in
+concept frontmatter — the profile's governance `review_status` and the OKF v0.2 lifecycle `status`
+(draft|stable|deprecated), which is derived from it. The projection between them is in
+`_conventions/state-model.md`; a repository validator is the right place to cross-check the ledger
+against the frontmatter, not here. The concept vocabulary below accepts both the ledger names
+(`awaiting_review`, `verified`) and the projected `review_status` names (`needs_review`, `reviewed`),
+because projects legitimately record either — but a project should pick one and stay consistent.
+
 Usage:
     python validate_state.py [--project .]
 

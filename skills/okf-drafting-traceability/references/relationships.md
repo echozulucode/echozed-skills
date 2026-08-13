@@ -1,6 +1,6 @@
 # Relationships and cross-domain traceability
 
-OKF v0.1 has **no special relationship syntax** — concepts relate through normal Markdown links, and the
+OKF v0.2 has **no special relationship syntax** — concepts relate through normal Markdown links, and the
 *prose around the link* states what the relationship is. The profile adds structured `related_*` arrays
 so a concept is also reachable from code, contract, test, and model views. Both mechanisms matter: prose
 links tell a human the story; the arrays make the concept machine-navigable.
@@ -48,6 +48,28 @@ Rules of thumb:
   neighborhood. This is what lets a code-view or model-view tool find the concept from the other side.
 - **Keep anchors valid and pinned.** An entry that does not match the anchor grammar is dead weight and
   will not resolve under diff-driven maintenance. Prefer symbol/element anchors over line spans.
+
+## `related_*` versus `sources`
+
+OKF v0.2 added `sources` (§5.1), which also holds anchors. It is not a replacement for the `related_*`
+arrays, and the three layers answer different questions:
+
+| Layer | Question it answers | Granularity |
+|---|---|---|
+| `citations` | what evidence backs *this claim*? | per claim |
+| `sources` | what did *this document* derive from? | per document |
+| `related_*` | what else in the codebase/contract/model neighborhood is *this concept about*? | per concept, per domain |
+
+`sources` is derived mechanically from `citations` — every distinct anchor, once. `related_*` is a
+curation judgement and legitimately includes anchors no claim cites (a test that exercises the behavior,
+a model element in the neighborhood). Do not collapse them: dropping `related_*` in favor of `sources`
+would silently shrink the reverse index the diff pipeline depends on.
+
+Note also that v0.2 expresses **lineage** through links rather than a dedicated field: when a
+`sources[].resource` points at another OKF concept, the derivation edge already exists in the bundle
+graph, and a consumer may recurse into that source's own `sources`. There is no external `derived_from`
+in the spec — the profile's `citations[].derived_from` is a claim-level inference label, a different
+thing entirely.
 
 ## Why both mechanisms
 

@@ -133,7 +133,8 @@ References (read when planning the relevant phase):
 - `references/state-model.md` — the four-level state model, legal transitions, and the state diagram.
 - `references/authority-model.md` — the multidimensional source-authority matrix and status tags.
 - `references/repository-layout.md` — the `knowledge-project/` tree and per-skill write boundaries.
-- `references/okf-profile.md` — the organizational profile over OKF v0.1: fields, why, and anchor strategy.
+- `references/okf-profile.md` — the organizational profile (2.0.0) over OKF v0.2: fields, the
+  `status`/`review_status` split, the actor convention, Attested Computation, and anchor strategy.
 
 Assets:
 

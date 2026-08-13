@@ -154,3 +154,48 @@ Write per-source anchor lists into `extraction/anchors/`, one file per source, n
 normalized extraction. Each entry pairs an anchor string with the location it points to (heading text,
 page, cell range) so a human can confirm it resolves. Do not embed anchors in `knowledge/*` — that is
 the drafting skill's boundary.
+
+## Anchors become OKF v0.2 `sources` entries
+
+Since OKF v0.2, an anchor has a second life downstream. Drafting records document-level provenance in a
+frontmatter `sources` list (v0.2 5.1) and attributes an individual claim with a **markdown footnote
+whose label is a `sources[].id`**. That id is *derived from the anchor*, never invented:
+
+> Strip the scheme (`doc:`, `repo:`, `spec:`, `model:`, `diagram:`, `sme:`), lowercase, collapse every
+> run of non-alphanumeric characters to a single `-`, trim leading/trailing `-`.
+
+```
+doc:d37824a1d6e8e8af#gltf-meshes                    ->  d37824a1d6e8e8af-gltf-meshes
+repo:payments-core@9d0132f#com.acme.auth.Authorize  ->  payments-core-9d0132f-com-acme-auth-authorize
+```
+
+The canonical implementation is `_okf.source_id()`, shipped identically in every skill. **Intake and
+drafting must agree on it.** If the two implementations drift, footnote labels stop resolving to their
+`sources` entries and per-claim attribution breaks silently -- there is no OKF-level error for a
+dangling footnote.
+
+Two consequences for how you write anchors here:
+
+- **Keep the full hash, never a prefix.** Truncating to 8 characters lets two distinct documents collide
+  on one id and silently merge their provenance.
+- **Derived ids must be alphanumeric-and-hyphen only**, because they are markdown footnote labels. Any
+  anchor that matches the grammar in `_okf.valid_anchor` already satisfies this after derivation, which
+  is one more reason not to invent anchor shapes outside it.
+
+## Credibility signals intake supplies
+
+v0.2 5.1 lets each `sources` entry carry objective, per-source **credibility signals** so a consumer can
+judge how much to trust a concept by judging what it was extracted from. OKF deliberately records the
+signals rather than a score -- a score is subjective, unportable across consumers, and goes stale.
+
+Intake is where two of the three come from, because they are properties of the source, not of the
+concept:
+
+| Signal | Where intake gets it | Note |
+|---|---|---|
+| `author` | source manifest `owners`, or the publisher for third-party material | Actor form: `human:`, `process:`, `team:`, `org:`, `publisher:` |
+| `last_modified` | file mtime, commit date, or the publisher's stated release date (`YYYY-MM-DD`) | Distinct from `generated.at`, which is when the *concept* was written |
+| `usage_count` | usually unavailable for a static corpus | Omit rather than guess. It is a coarse liveness signal, not a ranking |
+
+Record these on the source manifest so drafting can lift them into `sources` entries without inventing
+anything. An absent signal is honest; a fabricated one poisons the trust model.

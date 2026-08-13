@@ -76,11 +76,24 @@ directories; the orchestrator reads everything but writes only `workflow/*` and 
 
 ## The `knowledge/` subtree is the OKF bundle
 
-`knowledge/` is the portable OKF bundle — the thing you could tar up and ship. It follows OKF v0.1 (see
+`knowledge/` is the portable OKF bundle — the thing you could tar up and ship. It follows OKF v0.2 (see
 `references/okf-profile.md`): every non-reserved `.md` has YAML frontmatter with a non-empty `type`,
 `index.md` and `log.md` are reserved, and concepts cross-link with normal markdown links using
 bundle-absolute paths (`/concepts/…`). Everything outside `knowledge/` is project machinery around the
 bundle: evidence, analysis, candidates, reviews, validation, and derived products.
+
+Two v0.2 rules bear on the layout itself:
+
+- **Only the bundle-root `index.md` may carry frontmatter, and only `okf_version`** (§8). Directory
+  `index.md` files and every `log.md` are frontmatter-free. v0.1 was self-contradictory here; v0.2
+  resolved it, and published validators enforce it.
+- **`knowledge/references/`** is the conventional home for mirrored external material, executor run
+  instructions, and attester code (§6.3) — the things `sources[].resource`, `executor.resource`, and
+  `attester.resource` point at.
+
+Note that `status` inside the bundle means the OKF v0.2 lifecycle (`draft`/`stable`/`deprecated`), while
+`status` on `workflow/status.yaml` items means the workflow state. Governance state on a concept is
+`review_status`. See `references/state-model.md`.
 
 ## Derived is derived
 

@@ -88,3 +88,20 @@ inputs plus one AI narration:
    operation, with **each hop either resolved to an anchor or flagged unresolved.**
 
 Label the narration as interpretation (reviewed), and keep every hop's anchor pinned to its baseline.
+
+## Anchors produced here feed three downstream layers
+
+A `repo:` or `spec:` anchor emitted by this skill is consumed in three different places, and they are
+not substitutes for one another:
+
+| Layer | What the anchor becomes | Granularity |
+|---|---|---|
+| `citations[].source_ref` | the evidence backing one claim | per claim |
+| `sources[]` (OKF v0.2 5.1) | document-level provenance, id from `_okf.source_id()` | per document |
+| `related_operations` / `related_symbols` | the reverse index the diff pipeline walks | per concept |
+
+`sources` is derived mechanically from `citations`, so it never contains an anchor no claim cites. The
+`related_*` arrays legitimately do — a test that exercises the behavior, an operation in the
+neighborhood — and dropping them in favor of `sources` would silently shrink the reverse index that
+change-impact depends on. Emit anchors that are valid under `_okf.valid_anchor` and pinned
+(`@COMMIT`, `@VERSION`); everything downstream assumes both.

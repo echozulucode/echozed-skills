@@ -31,7 +31,7 @@ For every assertion, classify it and apply the required marking. This is the enf
 | **Direct fact from source** | Yes | Yes | Citation to a source anchor (`citations[].source_ref`). |
 | **Derived synthesis from several sources** | Yes | Yes — only if labeled and reviewed | `derived_from` (supporting anchors) + `confidence` + supporting citations. |
 | **SME-confirmed clarification** | Yes | Yes | Reference to the interview record (`sme:INTERVIEW_ID@TS`) as the `source_ref`. |
-| **Open question** | Yes | No — unless concept status is not `approved` | Listed under `# Open questions`; keeps `status: needs_review`. |
+| **Open question** | Yes | No — unless the concept is not `approved` | Listed under `# Open questions`; keeps `review_status: needs_review`. |
 | **Unsupported hypothesis** | Yes — only in review metadata, never as a body claim | No — blocked from publish | Not a citable claim; route to review, do not cite. |
 | **Contradicted claim** | Yes | Only if flagged `disputed` or superseded by a correction record | Contradiction record reference; claim marked, not silently dropped. |
 
@@ -51,14 +51,15 @@ Reading the table:
   body. Publishing it would make an unproven guess look curated — exactly the failure mode the program
   exists to prevent.
 - **Contradicted claim**: when evidence conflicts, do **not** pick a winner silently. Keep the claim,
-  mark it, reference the contradiction record, and route to review. The `disputed` status and correction
+  mark it, reference the contradiction record, and route to review. The `disputed` review_status and correction
   records are how conflict is carried honestly to a human.
 
 ## The iron rule, restated
 
 **No claim without a resolvable anchor.** Concretely, for every `claim:` id under `# Claims`:
 
-1. there is a `citations` entry with that `claim_id`;
+1. there is a `citations` entry with that `claim_id`, a `sources` entry for its anchor, and a `[^id]`
+   footnote on the claim line carrying that source id;
 2. its `source_ref` is a **valid anchor** (matches the grammar in `shared-contract.md`);
 3. if the claim is an inference (derived synthesis), it also carries `derived_from` with the supporting
    anchors and a `confidence`.
@@ -67,7 +68,8 @@ A claim that fails any of these fails `check_claims.py` and cannot be handed off
 
 ## Status discipline
 
-Drafts get `status: draft` or `status: needs_review`. **Never `approved`.** Approval is a human gate
+Drafts get `review_status: draft` or `needs_review` (both derive `status: draft`). **Never `approved`.**
+Approval is a human gate
 owned by `okf-review-maintenance`; reaching it requires the review record the state transition demands.
 Use `needs_review` (rather than `draft`) when the concept is ready for a specific SME — it has open
 questions to resolve, a derived claim to confirm, or a contradiction to adjudicate. Use `draft` while it

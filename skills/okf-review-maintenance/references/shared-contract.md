@@ -8,7 +8,10 @@ file is the compact fallback for when this skill runs standalone. If the two dis
 This skill (`okf-review-maintenance`) writes **only**:
 
 - `reviews/*` — SME packets, review records, corrections, invalidations.
-- concept **`status` fields** in `knowledge/**.md` frontmatter — the single state token, not the body.
+- concept **`review_status` / `status` / `verified` fields** in `knowledge/**.md` frontmatter --
+  the state tokens and the confirmation events, never the body. `review_status` is the governance
+  token; `status` (OKF v0.2 draft|stable|deprecated) is DERIVED from it and must be written to
+  match; `verified` is an append-only list of `{by, at}` and this is the ONLY skill that writes it.
 - `generated/change-impact/*` — derived impact records.
 
 It must **not** edit `sources/*`, `extraction/*`, `analysis/*`, `candidates/*`, or any concept **body**
@@ -48,9 +51,36 @@ diff pipeline maps old anchors to impacted claims and a correction updates citat
 
 ## Named-reviewer and filtering rules
 
-- High-risk claims require a named `reviewed_by`; no `verified → approved` without it.
+- High-risk claims require a named `reviewed_by`; no `verified -> approved` without it, and the
+  concept must carry a matching `verified: {by: human:<id>, at: ...}` event. The actor prefix is
+  load-bearing: `human:` is what makes the derived trust tier `human-reviewed` (v0.2 5.3).
 - Invalidated/superseded content is **retained for audit but filtered** from the current baseline and
   retrieval — never served as current truth, never deleted.
 - Deterministic (diff, discovery, anchor resolution) first; AI (narration, question generation,
   contradiction explanation) second; human (approval, invalidation, dispute resolution, release
   readiness) final.
+
+## OKF v0.2 field contract (profile 2.0.0)
+
+The suite targets **OKF v0.2**. Four rules every skill shares, repeated here so this file stands alone:
+
+1. **`status` is derived; `review_status` is authoritative.** v0.2 5.4 claims `status` for a three-value
+   lifecycle (`draft`/`stable`/`deprecated`), so the profile's seven-value governance vocabulary moved to
+   `review_status`. Mapping: `draft`,`needs_review`,`disputed` -> `draft`; `reviewed`,`approved` ->
+   `stable`; `superseded`,`invalidated` -> `deprecated`.
+   **Scope limit:** this rename applies *only to OKF concept frontmatter*. The `status` field on source
+   manifests, candidate topics, workflow ledger items, and correction/invalidation records is unrelated
+   project machinery outside the bundle and keeps its name. Do not "fix" those.
+2. **`generated: {by, at}` replaces `timestamp`;** `verified: [{by, at}]` records confirmation and is
+   written only by `okf-review-maintenance`. A bare `verified` mapping reads as a one-element list.
+3. **Actors** (`generated.by`, `verified[].by`) are `human:<id>`, `process:<id>`, or
+   `<producer>/<version>`. Trust tiering keys off the literal `human:` prefix (v0.2 5.3):
+   no `verified` ⇒ *unverified*, non-`human:` only ⇒ *machine-confirmed*, any `human:` ⇒
+   *human-reviewed*. `sources[].author` additionally accepts `team:`/`org:`/`publisher:`.
+4. **`sources` is derived from `citations`** — one entry per distinct anchor, id from
+   `_okf.source_id()` (strip scheme, lowercase, collapse non-alphanumeric runs to `-`, full hash never a
+   prefix). That id is the markdown footnote label attributing the claim, so intake and drafting must
+   derive it identically.
+
+Also: `stale_after` (absolute `YYYY-MM-DD`, stale *on* the date) is the v0.2 name for `review_due`; only
+a bundle-root `index.md` may carry frontmatter, and only `okf_version: "0.2"`.

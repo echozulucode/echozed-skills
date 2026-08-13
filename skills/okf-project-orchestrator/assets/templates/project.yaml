@@ -1,8 +1,8 @@
 # project.yaml — top-level project definition.
 # Fill this in during Phase 0 with the user, then have a human approve the authority matrix.
 project_id: CHANGE-ME-knowledge
-profile_version: "1.0.0"
-okf_target_version: "0.1"
+profile_version: "2.0.0"
+okf_target_version: "0.2"
 default_branch: main
 
 products:

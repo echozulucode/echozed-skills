@@ -42,7 +42,10 @@ belongs in the baseline once updated.
 | `downstream_actions` | list — see below |
 
 A correction does **not** rewrite the concept body. It records the change and drives a reopened drafting
-work item; `okf-drafting-traceability` updates the prose and citations. This skill only flips `status`.
+work item; `okf-drafting-traceability` updates the prose and citations. This skill only flips the
+concept's `review_status` (and the `status` derived from it). Note the record's own `status`
+(`proposed|approved|rejected`) is a different field on a different artifact -- it is record
+machinery outside the OKF bundle and keeps its name.
 
 ## Invalidation record (matches `invalidation.schema.json`)
 
@@ -61,7 +64,10 @@ replaced.
 | `status` | `proposed` \| `approved` |
 | `date` | ISO date |
 
-On approval the concept `status` becomes `invalidated` (or `superseded` when `superseded_by` is set).
+On approval the concept's `review_status` becomes `invalidated` (or `superseded` when
+`superseded_by` is set); either derives OKF v0.2 `status: deprecated`. The content is retained for
+audit and filtered from the current baseline -- `deprecated` in v0.2 means exactly that: kept for
+links and history, no longer current.
 
 ## Retained but filtered — never deleted
 

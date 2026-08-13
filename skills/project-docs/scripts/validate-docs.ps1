@@ -92,12 +92,12 @@ if (Test-Path -LiteralPath $IssuesPath) {
 }
 
 $LessonsPath = Join-Path $DocsDir "lessons.yaml"
-if (Test-Path -LiteralPath $LessonsPath -and $IndexedFiles -notcontains "docs/lessons.yaml") {
+if ((Test-Path -LiteralPath $LessonsPath) -and ($IndexedFiles -notcontains "docs/lessons.yaml")) {
     throw "index.yaml is missing docs/lessons.yaml."
 }
 
 $RequirementsPath = Join-Path $DocsDir "requirements.md"
-if (Test-Path -LiteralPath $RequirementsPath -and $IndexedFiles -notcontains "docs/requirements.md") {
+if ((Test-Path -LiteralPath $RequirementsPath) -and ($IndexedFiles -notcontains "docs/requirements.md")) {
     throw "index.yaml is missing docs/requirements.md."
 }
 

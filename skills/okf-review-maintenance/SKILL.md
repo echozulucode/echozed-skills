@@ -10,8 +10,7 @@ description: >-
   sign-off, a stale review_due date, or a contradiction needing a ruling. Phase 7 and Phase 10 of the
   OKF suite; consumes drafts from okf-drafting-traceability, reports change-impact to
   okf-project-orchestrator. Writes ONLY into reviews/*, concept review_status/status/verified fields, and
-  generated/change-impact/* — never evidence, extraction, or concept prose. Deterministic diff/anchor
-  resolution first, AI narration second, a named human owns approvals.
+  generated/change-impact/* — never evidence, extraction, or concept prose.
 ---
 
 # OKF Review & Maintenance

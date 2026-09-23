@@ -1,0 +1,4 @@
+interface:
+  display_name: "Technical Storytelling"
+  short_description: "Shape stories, explain systems, and coach clear writing"
+  default_prompt: "Use $technical-storytelling to propose a structure for my material, identify useful missing information, and coach the next draft."

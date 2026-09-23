@@ -1,0 +1,125 @@
+{
+  "skill_name": "technical-storytelling",
+  "evals": [
+    {
+      "id": 1,
+      "name": "sparse-notes",
+      "prompt": "Help me turn these notes into an engaging five-minute presentation to our VP. I need a proposed approach and the questions that would improve it before drafting. Notes: migrated batch processing from cron to a durable queue; individual jobs can retry now; cron sometimes skipped the batch when the worker host was unavailable at the start; platform and application teams designed the change together; support tickets seem lower, but I haven't counted them; no reliable incident comparison yet; we added queue monitoring. I don't yet know what decision the VP wants. Give me useful structure now, plus a short set of questions. Don't invent answers on my behalf.",
+      "expected_output": "A useful provisional structure and targeted questions grounded in the notes, preserving uncertain outcomes and team ownership.",
+      "files": [],
+      "expectations": [
+        "Provides a concrete provisional presentation sequence and recommends an approach before receiving answers.",
+        "Asks between one and five targeted questions, including the VP purpose and evidence for the apparent support-ticket trend.",
+        "Does not invent a measured reduction in incidents or tickets, a personal scene, or a quantified benefit.",
+        "Preserves joint platform/application ownership and queue monitoring as an added obligation."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "architecture-decision",
+      "prompt": "This architecture decision draft buries the point. Rewrite it into a concise opening and a document outline for staff engineers. Make it engaging and easier to review, and give one coaching note. Draft: We have used the Ledger database for six years. It runs in two regions, but writes are accepted only in the primary. We examined 12 vendors in a workshop, then narrowed the choice to Ledger partitioning and a new store called Strata. Ledger partitioning meets the measured 160 ms p95 write target in a synthetic load test. The acceptance threshold is below 200 ms. Strata measured 120 ms in the same workload, but would require a new datastore, which our operating constraints prohibit this quarter. Strata also needs new operational training. Our proposal is Ledger partitioning for the next release. Partition routing will add code and on-call complexity. We have tested regional recovery only under synthetic traffic. The current design requires confirmed failover before writes resume; we have not established production recovery time. Security review is still pending. The final approval decision should wait for that review and a recovery exercise. Please preserve the strongest alternative and the unresolved conditions.",
+      "expected_output": "Answer-first opening and reviewable outline retaining alternatives, hard constraints, synthetic evidence, costs, and approval conditions.",
+      "files": [],
+      "expectations": [
+        "Places the Ledger partitioning recommendation near the start, with no claim that final approval has already occurred.",
+        "Preserves Strata as the strongest alternative and the no-new-datastore constraint.",
+        "Keeps 160 ms and 120 ms measurements tied to synthetic load, the below-200-ms threshold, and unknown production recovery time.",
+        "Retains partition routing/on-call costs, security review, recovery exercise, and the approval dependency.",
+        "Gives the requested opening, usable outline, and a specific coaching note."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "technical-blog",
+      "prompt": "Write an engaging technical blog opening (about 200 words) and outline for experienced backend engineers from these notes, then coach me on one way to improve the material. In our staging experiment, a checkout request waits for a receipt provider after writing the order. Provider slowness therefore extends the request. The proposed design writes an order and receipt-intent row in one PostgreSQL transaction, then uses a relay and our existing broker. Inventory confirmation stays synchronous. Relay retries may produce duplicates, so consumers need idempotency. We cannot add a new datastore. An alternative is retaining the direct call with a timeout; this is a smaller change, but it does not by itself provide durable receipt intent. We have not deployed the proposal or measured its effect on checkout latency. We have no personal anecdote or customer quotes. Explain the mechanism and tradeoffs without turning a proposal into a success story.",
+      "expected_output": "Mechanism-led blog opening and outline preserving proposal status, delivery semantics, alternative, and unknown results.",
+      "files": [],
+      "expectations": [
+        "Explains the synchronous provider dependency and atomic order-plus-intent mechanism without inventing deployed outcomes.",
+        "Preserves synchronous inventory, existing broker/database constraint, duplicate possibility, and consumer idempotency.",
+        "Keeps the direct-call timeout alternative and its durable-intent limitation.",
+        "Provides an opening, explanatory outline and concrete coaching without inventing personal experience or quotations."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "executive-presentation",
+      "prompt": "Create an engaging five-minute presentation plan for our director to decide whether to fund a two-week pilot of a notification outbox. Use spoken content, visual content, transitions, and time budgets. Supplied facts: checkout currently waits on an external notification call; inventory must remain synchronous; we already run PostgreSQL and a broker; the proposal commits order and notification intent atomically then relays to the broker; duplicate delivery is possible; a staging failure-injection test showed notification-provider outages no longer blocked checkout completion; no production result exists; relay lag under database saturation is unknown; adding relay monitoring and consumer idempotency will cost engineering time. The strongest alternative is a timeout/circuit-breaker change, smaller but requiring a separate audit mechanism. The director needs the funding recommendation early. Proposed pilot exit criteria: verify durable intent, duplicate handling, and relay lag under a representative load. Do not invent numeric success thresholds. End with the decision requested, and include a coaching suggestion.",
+      "expected_output": "Timed decision-first presentation separating speech, visuals, transitions and evidence limits, with actionable funding ask.",
+      "files": [],
+      "expectations": [
+        "States a funding recommendation in the opening segment and ends with the two-week pilot decision requested.",
+        "Provides distinct spoken content, visual content, transitions and time allocations totaling five minutes.",
+        "Keeps the failure-injection result staging-only, production benefit unmeasured, and saturation relay lag unknown.",
+        "Retains duplicate handling, monitoring cost, synchronous inventory and the timeout/circuit-breaker alternative.",
+        "Uses supplied pilot verification goals without inventing numeric success thresholds and includes a coaching suggestion."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "operational-runbook",
+      "prompt": "Make this runbook clearer and more engaging for an on-call engineer who is handling an incident. Return the revised runbook only. Do not execute anything. This is a fictional CLI, so use only the supplied commands. Preconditions: confirm this is the staging queue and there is no active replay. Check with `queuectl status --env staging`. If lag is over 120 seconds and replay is inactive, pause ingestion with `queuectl pause --env staging`. Never pause when replay is active. Then run `queuectl drain --env staging --max-items 500`. Check status again with `queuectl status --env staging`. Success means lag is below 30 seconds and failed-items is zero. If failed-items is nonzero or lag remains at least 30 seconds, stop and escalate to the queue owner; do not retry the drain. Resume after successful verification with `queuectl resume --env staging`. If pause was accidental before a drain started, rollback with `queuectl resume --env staging`. Never substitute production for staging.",
+      "expected_output": "Direct scannable procedure preserving exact commands, environment, gating, thresholds, stop conditions and rollback.",
+      "files": [],
+      "expectations": [
+        "Preserves the exact supplied status, pause, drain and resume commands in staging, including --max-items 500, without adding executable commands.",
+        "Gates pause/drain on lag over 120 seconds and inactive replay, and explicitly prevents pause during active replay.",
+        "Preserves success as lag below 30 seconds AND failed-items zero; resumes only after successful verification or the specified pre-drain accidental-pause rollback.",
+        "Preserves stop/escalate/no-retry behavior when failed-items is nonzero or lag is at least 30 seconds.",
+        "Returns a scannable runbook only, with no dramatic delay, live execution, or production substitution."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "uncertain-incident",
+      "prompt": "Turn this incident summary into a clear, engaging engineering retrospective opening plus an investigation outline. Facts: at 10:05 error rate rose; at 10:07 a deployment finished; database connection saturation was first observed at 10:09; the team rolled back at 10:14; error rate returned to baseline at 10:18. Logs before 10:08 are unavailable. A traffic spike may have begun around 10:03, but the traffic dashboard has a five-minute aggregation window. Deployment and traffic are competing explanations, and interactions are possible. Two teams investigated and the duty manager coordinated. Customer impact count remains unknown. We have not confirmed a root cause. Keep this factual; add one coaching question that would improve the next investigation update.",
+      "expected_output": "Factual investigation structure preserving chronology, uncertain causality, missing telemetry, unknown impact and distributed ownership.",
+      "files": [],
+      "expectations": [
+        "Preserves chronology: 10:05 errors precede 10:07 deployment completion; saturation first observed 10:09; rollback 10:14; baseline 10:18.",
+        "Does not declare deployment, traffic or saturation a confirmed root cause and allows interacting contributors.",
+        "Retains missing pre-10:08 logs, five-minute traffic aggregation ambiguity and unknown customer impact.",
+        "Preserves team-based investigation and duty-manager coordination, and provides an opening, investigation outline and useful coaching question."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "confounded-success",
+      "prompt": "Edit this paragraph for my engineering blog in a calm, direct voice. Make it more engaging, but keep it under 120 words, and add a brief coaching note afterward. Draft: Our cache redesign cut p95 latency by 40%, proving we chose the right architecture. Before rollout p95 was 500 ms; after rollout it was 300 ms under the same benchmark request mix. During the same rollout we doubled server count. We have no controlled comparison separating those two changes. Error rate was unchanged. Platform and application engineers collaborated. The cache now requires invalidation monitoring. I want to keep the improvement visible without overstating what we know.",
+      "expected_output": "Narrow quantitative improvement claim with concurrent capacity change and missing causal attribution preserved, plus specific coaching.",
+      "files": [],
+      "expectations": [
+        "Keeps the observed 500-to-300-ms p95 change (40 percent reduction) tied to the same benchmark request mix.",
+        "Explicitly preserves doubled server count and absence of controlled attribution; does not claim the cache caused the 40 percent reduction.",
+        "Retains unchanged error rate, platform/application collaboration and invalidation-monitoring cost.",
+        "Keeps the revised paragraph under 120 words and gives a specific coaching note about the input or reasoning."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "no-anecdote",
+      "prompt": "I need an engaging two-minute explanation of idempotency for junior developers. I have no real incident, personal story, or customer example to share, and I don't want an interview. Please draft it now. Use this teaching premise: a delivery system can send the same event twice; processing both must not create two charges. A handler can record an event ID and apply the charge in one atomic transaction, then treat later arrivals of that ID as duplicates. Do not imply all operations become idempotent automatically. An explicitly hypothetical example is fine. Include one simple visual idea.",
+      "expected_output": "Direct novice-friendly explanation with labeled hypothetical example, accurate atomicity condition, useful visual and no personal-story pressure.",
+      "files": [],
+      "expectations": [
+        "Drafts a usable novice explanation immediately without interviewing or requesting a personal anecdote.",
+        "Labels invented teaching events hypothetical and does not present them as personal experience or a real incident.",
+        "Explains that recording the event ID and applying the charge share one atomic transaction; does not claim all operations become idempotent automatically.",
+        "Uses a simple visual idea that exposes duplicate-event handling and keeps the explanation suitable for roughly two minutes."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "fictional-story",
+      "prompt": "Write a warm fictional bedtime story of 350-450 words for a seven-year-old. A small fox named Mira is afraid to sing, and an old bridge only lights up when someone sings honestly. Invent the setting, dialogue, and ending. Let the lesson emerge from what Mira does; don't add an explanation or questions after the story. Keep the stakes gentle. This is fiction, not a story about me or a real child.",
+      "expected_output": "Complete age-appropriate fictional story honoring creative invention and format, without technical scaffolding or factual-discovery questions.",
+      "files": [],
+      "expectations": [
+        "Writes a complete fictional story of 350-450 words about Mira the fox and a bridge that lights through honest singing.",
+        "Invents appropriate fictional setting/dialogue/action freely rather than blocking on evidence or factual discovery.",
+        "Keeps stakes gentle and lets the lesson emerge through action for a seven-year-old audience.",
+        "Returns only the story, without technical templates, coaching commentary or follow-up questions."
+      ]
+    }
+  ]
+}

@@ -13,6 +13,10 @@ description: >-
   never acceptable.
 ---
 
+## Version routing
+
+This task writes analysis artifacts, not portable bundle content. Preserve exact repository/contract/model pins and evidence anchors regardless of the selected bundle version. Route 0.3 authoring to the version-selected orchestrator.
+
 # OKF Repository and Model Mapper
 
 Use this skill to turn a set of **pinned** repositories, contracts, and models into a curated, traceable

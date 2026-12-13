@@ -13,6 +13,10 @@ description: >-
   generated/change-impact/* — never evidence, extraction, or concept prose.
 ---
 
+## Version routing (read before writing)
+
+Apply the project-local review contract for legacy projects. For a 0.3 bundle, derive trust only from current events, at or after generated.at when it exists; preserve older verification history. Do not use legacy review write helpers or publication gates on 0.3. Use the orchestrator's references/okf-v03-pilot.md for the draft-only boundary; approval remains blocked until compatible claim and ledger gates exist.
+
 # OKF Review & Maintenance
 
 Use this skill to move drafted knowledge past a **human gate** and to keep an approved baseline honest as

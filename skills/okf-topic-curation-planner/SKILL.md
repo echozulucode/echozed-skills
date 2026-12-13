@@ -14,6 +14,10 @@ description: >-
   workflow/backlog/; feeds okf-drafting-traceability.
 ---
 
+## Version routing
+
+This task writes candidate topics outside the portable bundle. Preserve pinned evidence and accepted-for-drafting state; route a 0.3 draft to the orchestrator's explicit pilot, not the legacy concept generator.
+
 # OKF Topic and Curation Planner
 
 Use this skill to turn honest evidence into a **reviewed set of candidate topics and an accepted

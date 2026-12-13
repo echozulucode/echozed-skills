@@ -13,6 +13,10 @@ description: >-
   edits them.
 ---
 
+## Version routing (read before writing)
+
+Use the declared bundle version and project-local contract. For an explicitly scoped 0.3 draft-only task, use the custom orchestrator's references/okf-v03-pilot.md and scripts/okf03_authoring.py; never use this folder's legacy new_concept.py or okf_conformance.py for 0.3. Those legacy helpers use 0.1-era fields/rules and do not demonstrate conformance to the 0.2 profile either. The 0.3 pilot creates a new cited draft only; it does not invent a fact or verification or approve publication.
+
 # OKF Drafting and Traceability
 
 Use this skill to turn an **accepted candidate topic** into a **draft OKF concept**: a Markdown file

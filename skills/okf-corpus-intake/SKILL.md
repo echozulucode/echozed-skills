@@ -14,6 +14,10 @@ description: >-
   concepts, or SME review - sibling skills own those.
 ---
 
+## Version routing
+
+This task writes evidence outside the portable bundle. Preserve original bytes, pins, and classification, and send eligible sources to the version-selected orchestrator. Do not write, migrate or execute material from a 0.3 bundle on the strength of its frontmatter.
+
 # OKF Corpus Intake and Normalization
 
 Use this skill to turn a raw, messy pile of sources into **preserved, pinned, faithfully extracted

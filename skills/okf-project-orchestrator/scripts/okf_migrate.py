@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import posixpath
 import re
+import stat
 import sys
 import tempfile
 from urllib.parse import unquote, urlsplit, urlunsplit
@@ -208,6 +209,38 @@ def plan_files(files, target):
             "trust_changes":trust,"review_notes":manual}, output
 
 
+def independent_destination(source, dest):
+    # A Windows 8.3 spelling is the same directory, not a redirect.
+    # Inspect the input path before canonicalizing the existing parent.
+    dest = dest.absolute()
+    if not dest.name or ".." in dest.parts or not dest.parent.is_dir():
+        raise ValueError("destination must be a new independent folder with an existing parent")
+    if os.name == "nt" and (
+        dest.name.endswith((" ", ".")) or ":" in dest.name
+        or (os.path.isreserved(dest.name) if hasattr(os.path, "isreserved") else dest.is_reserved())
+    ):
+        raise ValueError("destination has an invalid Windows name")
+    for ancestor in dest.parents:
+        attrs = getattr(ancestor.lstat(), "st_file_attributes", 0)
+        # Path.is_junction is unavailable on Python 3.11. This also
+        # rejects other Windows reparse points rather than following them.
+        if attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f"redirected destination ancestor: {ancestor}")
+        no_redirect(ancestor)
+    final = dest.parent.resolve(strict=True) / dest.name
+    src = source.resolve(strict=True)
+    # lstat also detects dangling links and junctions without following them.
+    try:
+        final.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        raise ValueError("destination must be a new independent folder with an existing parent")
+    if final.is_relative_to(src) or src.is_relative_to(final):
+        raise ValueError("destination must be a new independent folder with an existing parent")
+    return final
+
+
 def stage(source, dest, expected):
     if not isinstance(expected,dict) or "target" not in expected:
         raise ValueError("expected a valid plan receipt")
@@ -215,13 +248,8 @@ def stage(source, dest, expected):
     receipt,output=plan_files(files,expected["target"])
     if receipt!=expected:
         raise ValueError("input or plan changed; regenerate and review the plan")
-    src=source.resolve()
-    final=dest.resolve()
-    if (dest.exists() or dest.is_symlink() or final.is_relative_to(src)
-            or src.is_relative_to(final) or not dest.parent.is_dir()
-            or final != dest.absolute()):
-        raise ValueError("destination must be a new independent folder with an existing parent")
-    with tempfile.TemporaryDirectory(prefix=".okf-stage-",dir=dest.parent) as scratch:
+    final = independent_destination(source, dest)
+    with tempfile.TemporaryDirectory(prefix=".okf-stage-",dir=final.parent) as scratch:
         work=Path(scratch)/"bundle"
         work.mkdir()
         for name,raw in output.items():
@@ -230,8 +258,8 @@ def stage(source, dest, expected):
             p.write_bytes(raw)
         if manifest(snapshot(work))!=receipt["output"] or manifest(snapshot(source))!=receipt["input"]:
             raise ValueError("staged bytes or source changed")
-        if dest.exists() or dest.is_symlink():
-            raise ValueError("destination already exists")
+        if independent_destination(source, dest) != final:
+            raise ValueError("destination parent changed during staging")
         # Windows rename is no-clobber. On POSIX reserve an empty destination
         # first, then replace only that reservation with the complete tree.
         if os.name != "nt":

@@ -59,6 +59,55 @@ class Migration(unittest.TestCase):
             with self.subTest(reason=reason,name=name),self.assertRaisesRegex(ValueError,reason):
                 m.plan_files(files|{name:content},"0.3")
 
+    @unittest.skipUnless(os.name == "nt", "Windows short path")
+    def test_windows_short_parent_stages_to_the_same_directory(self):
+        import ctypes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp) / "OKF long destination parent"
+            parent.mkdir()
+            buf = ctypes.create_unicode_buffer(32768)
+            size = ctypes.windll.kernel32.GetShortPathNameW(str(parent), buf, len(buf))
+            if not 0 < size < len(buf):
+                self.skipTest("short path not available")
+            alias = Path(buf.value)
+            if alias == alias.resolve():
+                self.skipTest("8.3 short names are unavailable on this volume")
+            self.assertTrue(alias.samefile(parent))
+            src = ROOT / "0.2"
+            receipt, expected = m.plan_files(m.snapshot(src), "0.3")
+            m.stage(src, alias / "staged", receipt)
+            self.assertEqual(m.snapshot(parent / "staged"), expected)
+
+    def test_rejects_overlapping_and_parent_traversal_destinations(self):
+        import shutil
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "source"
+            shutil.copytree(ROOT / "0.2", src)
+            receipt, _ = m.plan_files(m.snapshot(src), "0.3")
+            for dest in (src / "staged", src / ".." / "staged"):
+                with self.subTest(dest=dest), self.assertRaises(ValueError):
+                    m.stage(src, dest, receipt)
+                self.assertFalse(dest.exists())
+
+    def test_rejects_redirected_destination_ancestors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parent = root / "actual"
+            parent.mkdir()
+            alias = root / "redirect"
+            try:
+                alias.symlink_to(parent, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("directory symlinks unavailable")
+            src = ROOT / "0.2"
+            receipt, _ = m.plan_files(m.snapshot(src), "0.3")
+            with self.assertRaises(ValueError):
+                m.stage(src, alias / "staged", receipt)
+            self.assertFalse((parent / "staged").exists())
+
     def test_stale_plan_and_overwrite_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             import shutil

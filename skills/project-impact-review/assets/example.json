@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "review": {
+    "title": "Fictional portfolio impact map",
+    "period": "Example review period",
+    "audience": "Internal training"
+  },
+  "evidence": [
+    {
+      "id": "demo",
+      "kind": "artifact",
+      "source": "Fictional training example; no external source",
+      "note": "An internal demo showed a template and a validation check working together."
+    },
+    {
+      "id": "pilot",
+      "kind": "observation",
+      "source": "Fictional training example; no external source",
+      "note": "Two teammates used the template to prepare one internal draft; broader use was not observed."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "template",
+      "kind": "work",
+      "label": "Write a reusable template",
+      "detail": "The example team implemented a draft template.",
+      "state": "demonstrated",
+      "evidence": [
+        "demo"
+      ],
+      "tags": []
+    },
+    {
+      "id": "validator",
+      "kind": "work",
+      "label": "Add a validation check",
+      "detail": "The example team checked required fields.",
+      "state": "demonstrated",
+      "evidence": [
+        "demo"
+      ],
+      "tags": []
+    },
+    {
+      "id": "repeatable-drafts",
+      "kind": "advance",
+      "label": "Repeatable draft workflow",
+      "detail": "The pilot paired a template with a check.",
+      "state": "demonstrated",
+      "evidence": [
+        "demo"
+      ],
+      "tags": []
+    },
+    {
+      "id": "pilot-use",
+      "kind": "impact",
+      "label": "Teammates reused the workflow",
+      "detail": "Two teammates used it for one internal draft; no time savings or broader adoption were measured.",
+      "state": "observed",
+      "evidence": [
+        "pilot"
+      ],
+      "tags": []
+    },
+    {
+      "id": "ease-handoff",
+      "kind": "goal",
+      "label": "Easier handoffs",
+      "detail": "Illustrative goal; not independently confirmed.",
+      "state": "proposed",
+      "evidence": [],
+      "tags": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "template",
+      "to": "repeatable-drafts",
+      "relation": "enables",
+      "why": "The template supplies the shared structure.",
+      "evidence": [
+        "demo"
+      ],
+      "joint_group": "paired"
+    },
+    {
+      "from": "validator",
+      "to": "repeatable-drafts",
+      "relation": "enables",
+      "why": "The validator checks the structure.",
+      "evidence": [
+        "demo"
+      ],
+      "joint_group": "paired"
+    },
+    {
+      "from": "repeatable-drafts",
+      "to": "pilot-use",
+      "relation": "contributes_to",
+      "why": "The observation was scoped to one draft.",
+      "evidence": [
+        "pilot"
+      ]
+    },
+    {
+      "from": "pilot-use",
+      "to": "ease-handoff",
+      "relation": "supports",
+      "why": "This outcome is consistent with the proposed goal.",
+      "evidence": []
+    }
+  ]
+}

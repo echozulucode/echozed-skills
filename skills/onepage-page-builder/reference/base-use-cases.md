@@ -8,14 +8,14 @@ number of panels it can hold. These are starting patterns, not required template
 **Use for:** core loops, level beats and routes, state machines, progression, or a mechanic pitch.
 **Hero:** the player's repeated action and the feedback that changes the next decision. For a
 level, use the route with landmarks and decision points instead of forcing a loop.
-**Support:** one rules table and the few exceptions or numbers that change play. Mark hypotheses
+**Support:** for a complete game design, combine the main map or loop with variant tables, comparable representative views, named personas, and rules that explain choices and outcomes. For a narrow mechanic, one support panel may suffice. Mark hypotheses
 as playtest questions; use original, owned or licensed art.
 **Check:** can a reader walk through one success and one failure or reset without narration?
 The arrows must match the actual rules; don't close a loop just to make it look good.
 **Starter:** “Make a one-page game design for Lantern Courier. Pick up a light, choose a lit
 detour or a darker shortcut, deliver it, and unlock the next route. An extinguished light sends
 you back to the last checkpoint. Show the loop, the tradeoff and the reset. Do not invent tuning.”
-Read [Game-design recipe](recipe-game-one-pager.md).
+Read [Game-design recipe](recipe-game-one-pager.md); for a complete layout and flow, see [Lemonade Stand](../examples/lemonade-stand/README.md).
 
 ## 2. Software and product development
 
@@ -43,6 +43,8 @@ publication or returns changes to the author. No invented tools or approval tier
 Use [how-it-works](recipe-how-it-works.md) or [architecture](recipe-architecture-blueprint.md).
 
 ## Optional specialties
+
+- **Embedded, electrical and controls design:** center the signal, power or data path; use supporting interfaces and units, operating modes, timing or sequence, and a credible fault case. Use the [dense sheet recipe](recipe-dense-design-sheet.md). Distinguish a conceptual overview from a sourced schematic or model; never fill unknowns with plausible numbers.
 
 - **Annotated anatomy and training:** one owned hero image or vector, short numbered callouts,
   real endpoints, and a quick check the learner can do. [Hero callouts](recipe-hero-callouts.md)

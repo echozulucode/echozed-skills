@@ -16,7 +16,7 @@ description: >-
 
 ## Version routing (read before writing)
 
-The existing workflow below is the explicit 0.2 / Profile 2.0 route. For a new opt-in 0.3 draft-only bundle, read [the versioned pilot](references/okf-v03-pilot.md). Do not run the existing scaffold, validate_publish.py or 0.2 profile against a 0.3 project. Do not infer a migration from an absent version. Coordinate the 0.3 draft with the drafting skill; this pilot checks pinned local text spans only. Keep 0.3 approval and publication blocked.
+The existing workflow below is the explicit 0.2 / Profile 2.0 route. For a new opt-in 0.3 draft-only bundle, read [the versioned pilot](references/okf-v03-pilot.md). Do not run the existing scaffold, an externally supplied 0.2 publication adapter, or the 0.2 profile against a 0.3 project. Do not infer a migration from an absent version. Coordinate the 0.3 draft with the drafting skill; this pilot checks pinned local text spans only. Keep 0.3 approval and publication blocked.
 
 For compatibility, migration, or release preparation, use [the migration and release runbook](references/okf-compatibility-release.md). The orchestrator is the day-to-day maintainer within the approved scope. It prepares migration receipts and release candidates, but cannot choose its own release authority or infer a human approval.
 

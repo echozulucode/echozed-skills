@@ -62,7 +62,7 @@ judgment calls, and label them.
 | Do with a script (deterministic, reproducible) | Do with AI judgment (record it, never hide it) |
 |---|---|
 | Walk the corpus, classify by extension, `sha256` every file | Decide the `authority_scope` of an ambiguous source |
-| `git rev-parse HEAD` + remote URL to pin a repo | Judge whether a scanned page's OCR is trustworthy |
+| `git rev-parse HEAD` to pin a repo | Judge whether a scanned page's OCR is trustworthy |
 | Emit heading/paragraph/cell anchors mechanically | Decide a rich format is truly unsupported vs partially extractable |
 | Summarize extraction completeness + list uncertainty | Describe *why* extraction was incomplete, for the report |
 
@@ -78,7 +78,7 @@ sources are pinned, because an anchor is only meaningful against a known baselin
 Walk the corpus root and enumerate every source. Run
 `python scripts/inventory_sources.py --root <corpus-root> --out <project>/sources/manifests`. The script
 `sha256`-hashes each file, classifies `source_kind` by extension, and — for any directory that is a git
-repository — captures `git rev-parse HEAD` and the remote URL via `subprocess`, so repositories pin to a
+repository — captures `git rev-parse HEAD` via `subprocess`, so repositories pin to a
 **commit** while loose files pin to a **content hash**. It writes one manifest per source using the
 schema field names (`source_id`, `source_kind`, `repo_url`, `default_branch`, `baseline_commit`,
 `content_hash`, `path`, `owners`, `authority_scope`, `products`, `contains`, `status`). Fill `owners`,

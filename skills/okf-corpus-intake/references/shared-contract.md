@@ -64,7 +64,7 @@ Required: `source_id`, `source_kind`, `authority_scope`, `status`.
 |---|---|
 | `source_id` | e.g. `repo:payments-core` or `doc:<hash>` |
 | `source_kind` | `repository`, `document`, `spreadsheet`, `presentation`, `openapi`, `asyncapi`, `sysml`, `diagram`, `sme_interview`, `other` |
-| `repo_url` | remote URL (repositories) |
+| `repo_url` | optional approved location; the inventory helper writes null |
 | `default_branch` | default branch (repositories) |
 | `baseline_commit` | pinned commit (repositories) |
 | `content_hash` | `sha256` (file-based sources) |

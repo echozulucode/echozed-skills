@@ -15,7 +15,7 @@ The arrows must match the actual rules; don't close a loop just to make it look 
 **Starter:** “Make a one-page game design for Lantern Courier. Pick up a light, choose a lit
 detour or a darker shortcut, deliver it, and unlock the next route. An extinguished light sends
 you back to the last checkpoint. Show the loop, the tradeoff and the reset. Do not invent tuning.”
-Read [Game-design recipe](recipe-game-one-pager.md); for a complete layout and flow, see [Lemonade Stand](../examples/lemonade-stand/README.md).
+Read [Game-design recipe](recipe-game-one-pager.md); for a complete layout and flow, see [Lemonade Stand](../examples/lemonade-stand/atlas/README.md). For a focused illustrated tabloid handout, see [Lantern Courier](../examples/lantern-courier/README.md).
 
 ## 2. Software and product development
 

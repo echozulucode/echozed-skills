@@ -3,7 +3,7 @@
 This previously built oversize screen study demonstrates density and art, not the standard authoring size. New handout-first designs default to 17 × 11 in landscape. This example is screen first, not a slide. Fit the board for orientation, then zoom into the setup table, state logic, worked cases and HUD. The central isometric scene locates Entry, Queue, Counter, Exit and prep equipment. Weather and setup sit to its left; the cast sits to its right. Compare the same kiosk from the same viewpoint on three days. Breeze affects arrivals only, so it is table-only. Numeric attributes are provisional playtest seeds.
 
 - [Editable OnePage board](lemonade-stand-atlas.opd)
-- [Zoomable PDF](lemonade-stand-atlas.pdf) and [PNG preview](lemonade-stand-atlas.png)
+- [Zoomable PDF](lemonade-stand-atlas.pdf)
 - Original SVGs: [park](art/park-hero.svg), [weather studies](art/weather-strip.svg), [Mina](art/mina.svg), [Devon](art/devon.svg), [Jo](art/jo.svg), [Ari](art/ari.svg).
 
 ## Read the rules across regions
